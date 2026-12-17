@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Aura Widgets</string>
+    <string name="widget_desc_small">Customizable 2×2 Aura widget</string>
+    <string name="widget_desc_medium">Customizable 4×2 Aura widget</string>
+    <string name="widget_desc_wide">Customizable 4×1 Aura widget</string>
+    <string name="widget_desc_large">Customizable 4×4 Aura widget</string>
+    <string name="tile_flashlight">Flashlight</string>
+    <string name="tile_wifi">Internet</string>
+    <string name="tile_volume">Volume</string>
+    <string name="tile_app">Aura app</string>
+    <string name="tile_settings">Aura setting</string>
 </resources>

@@ -1,0 +1,202 @@
+package com.aura.widgets.core.templates
+
+import com.aura.widgets.core.model.Background
+import com.aura.widgets.core.model.ClickAction
+import com.aura.widgets.core.model.ColorRef
+import com.aura.widgets.core.model.Element
+import com.aura.widgets.core.model.ElementType
+import com.aura.widgets.core.model.WidgetDesign
+
+/** Shared element builders. */
+object B {
+    fun c(argb: Long) = ColorRef(argb)
+    fun tok(t: String, fallback: Long = 0xFFFFFFFF) = ColorRef(fallback, t)
+
+    fun el(
+        id: String, type: ElementType, x: Float, y: Float, w: Float, h: Float,
+        color: ColorRef = c(0xFFFFFFFF), fs: Float = 0.7f, weight: Int = 400, align: String = "start",
+        family: String = "sans", text: String = "", color2: ColorRef = c(0x33FFFFFF), caps: Boolean = false,
+        ls: Float = 0f, shape: String = "rect", radius: Float = 0f, format: String = "",
+        action: ClickAction = ClickAction(), alpha: Float = 1f, name: String = "",
+    ) = Element(
+        id = id, type = type, name = name, x = x, y = y, w = w, h = h, text = text, fontScale = fs,
+        color = color, color2 = color2, weight = weight, family = family, align = align, caps = caps,
+        letterSpacing = ls, shape = shape, radiusDp = radius, format = format, action = action, alpha = alpha,
+    )
+
+    fun solid(argb: Long, alpha: Float = 1f) = Background("solid", listOf(c(argb)), alpha = alpha)
+    fun grad(a: ColorRef, b: ColorRef, angle: Int = 135, alpha: Float = 1f) = Background("gradient", listOf(a, b), angle, alpha)
+
+    fun settings(action: String) = ClickAction("settings", action)
+}
+
+object Templates {
+    private const val PANEL_INTERNET = "android.settings.panel.action.INTERNET_CONNECTIVITY"
+    private const val PANEL_VOLUME = "android.settings.panel.action.VOLUME"
+
+    private val minimalClock = WidgetDesign(
+        id = "tpl_minimal_clock", name = "Minimal Clock", category = "Clocks", style = "Minimal",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFF101114), cornerDp = 28f, paddingDp = 16f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0.3f, 1f, 0.38f, fs = 0.95f, weight = 200, family = "sans", align = "start"),
+            B.el("d", ElementType.DATE, 0f, 0.7f, 1f, 0.12f, color = B.c(0xB3FFFFFF), fs = 0.8f, weight = 500),
+            B.el("b", ElementType.BATTERY_PERCENT, 0f, 0f, 0.5f, 0.12f, color = B.c(0x99FFFFFF), fs = 0.8f, weight = 500),
+        ),
+    )
+
+    private val materialYou = WidgetDesign(
+        id = "tpl_material_you", name = "Material You Clock", category = "Clocks", style = "Material You",
+        widthDp = 160, heightDp = 160,
+        background = Background("solid", listOf(B.tok("container", 0xFF3A3A4A))), cornerDp = 36f, paddingDp = 18f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0.18f, 1f, 0.4f, color = B.tok("onSurface"), fs = 0.95f, weight = 400, align = "center"),
+            B.el("d", ElementType.DATE, 0f, 0.6f, 1f, 0.12f, color = B.tok("accent", 0xFFB9A8FF), fs = 0.85f, weight = 600, align = "center"),
+            B.el("bar", ElementType.BATTERY_BAR, 0.15f, 0.84f, 0.7f, 0.07f, color = B.tok("accent", 0xFFB9A8FF), color2 = B.c(0x33FFFFFF)),
+        ),
+    )
+
+    private val nothingMono = WidgetDesign(
+        id = "tpl_nothing_mono", name = "Dot Mono", category = "Clocks", style = "Nothing",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFF000000), cornerDp = 32f, borderDp = 1f, border = B.c(0x44FFFFFF), paddingDp = 16f,
+        elements = listOf(
+            B.el("dot", ElementType.SHAPE, 0.88f, 0f, 0.12f, 0.12f, color = B.c(0xFFFF2B2B), shape = "circle"),
+            B.el("c", ElementType.CLOCK, 0f, 0.28f, 1f, 0.34f, fs = 0.9f, weight = 400, family = "mono", format = "HH:mm"),
+            B.el("d", ElementType.DATE, 0f, 0.66f, 1f, 0.1f, color = B.c(0xCCFFFFFF), fs = 0.85f, family = "mono", format = "EEE dd MMM"),
+            B.el("b", ElementType.BATTERY_PERCENT, 0f, 0f, 0.6f, 0.1f, color = B.c(0xFFFFFFFF), fs = 0.85f, family = "mono"),
+            B.el("n", ElementType.NETWORK, 0f, 0.9f, 1f, 0.1f, color = B.c(0x99FFFFFF), fs = 0.8f, family = "mono"),
+        ),
+    )
+
+    private val glassDash = WidgetDesign(
+        id = "tpl_glass_dash", name = "Glass Dashboard", category = "Device information", style = "Glass",
+        widthDp = 320, heightDp = 140,
+        background = B.grad(B.c(0x66FFFFFF), B.c(0x22FFFFFF), 135, 1f), cornerDp = 30f, borderDp = 1f, border = B.c(0x55FFFFFF), paddingDp = 16f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0.08f, 0.5f, 0.55f, fs = 0.9f, weight = 300),
+            B.el("d", ElementType.DATE, 0f, 0.66f, 0.5f, 0.2f, color = B.c(0xCCFFFFFF), fs = 0.75f, weight = 500),
+            B.el("ring", ElementType.BATTERY_RING, 0.55f, 0.05f, 0.2f, 0.7f, color = B.c(0xFFB7F7D2), color2 = B.c(0x33FFFFFF), fs = 0.55f, weight = 600, text = ""),
+            B.el("n", ElementType.NETWORK, 0.78f, 0.1f, 0.22f, 0.2f, color = B.c(0xFFFFFFFF), fs = 0.7f, weight = 600, align = "end", action = B.settings(PANEL_INTERNET)),
+            B.el("s", ElementType.STORAGE_TEXT, 0.55f, 0.8f, 0.45f, 0.18f, color = B.c(0xCCFFFFFF), fs = 0.7f, align = "end"),
+        ),
+    ).copy(action = ClickAction("open_aura"))
+
+    private val gradientWide = WidgetDesign(
+        id = "tpl_gradient_wide", name = "Aurora Strip", category = "Clocks", style = "Gradient",
+        widthDp = 320, heightDp = 70,
+        background = B.grad(B.c(0xFF6C4CFF), B.c(0xFF1FD1C4), 100), cornerDp = 26f, paddingDp = 12f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0f, 0.3f, 1f, fs = 0.85f, weight = 600),
+            B.el("d", ElementType.DATE, 0.3f, 0.1f, 0.45f, 0.38f, fs = 0.75f, weight = 600, color = B.c(0xFFFFFFFF)),
+            B.el("n", ElementType.NETWORK, 0.3f, 0.52f, 0.45f, 0.36f, fs = 0.7f, color = B.c(0xCCFFFFFF)),
+            B.el("b", ElementType.BATTERY_PERCENT, 0.75f, 0f, 0.25f, 1f, fs = 0.6f, weight = 700, align = "end"),
+        ),
+    )
+
+    private val editorial = WidgetDesign(
+        id = "tpl_editorial", name = "Editorial Date", category = "Calendar", style = "Editorial",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFFF4EFE6), cornerDp = 8f, paddingDp = 16f,
+        elements = listOf(
+            B.el("m", ElementType.DATE, 0f, 0f, 1f, 0.1f, color = B.c(0xFF8A2B1D), fs = 0.8f, weight = 700, caps = true, ls = 0.2f, format = "MMMM"),
+            B.el("day", ElementType.DATE, 0f, 0.1f, 1f, 0.6f, color = B.c(0xFF1B1B1B), fs = 1.0f, weight = 400, family = "serif", format = "d"),
+            B.el("line", ElementType.SHAPE, 0f, 0.74f, 1f, 0.012f, color = B.c(0xFF1B1B1B)),
+            B.el("wd", ElementType.DATE, 0f, 0.8f, 1f, 0.12f, color = B.c(0xFF1B1B1B), fs = 0.85f, family = "serif", weight = 400, format = "EEEE"),
+        ),
+    )
+
+    private val highContrast = WidgetDesign(
+        id = "tpl_high_contrast", name = "High Contrast", category = "Clocks", style = "High contrast",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFF000000), cornerDp = 20f, borderDp = 3f, border = B.c(0xFFFFE600), paddingDp = 14f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0.1f, 1f, 0.5f, color = B.c(0xFFFFE600), fs = 0.95f, weight = 900, family = "condensed", align = "center"),
+            B.el("d", ElementType.DATE, 0f, 0.62f, 1f, 0.14f, fs = 0.85f, weight = 800, align = "center"),
+            B.el("b", ElementType.BATTERY_PERCENT, 0f, 0.8f, 1f, 0.14f, color = B.c(0xFFFFFFFF), fs = 0.85f, weight = 800, align = "center"),
+        ),
+    )
+
+    private val pastel = WidgetDesign(
+        id = "tpl_soft_pastel", name = "Soft Pastel", category = "Clocks", style = "Soft pastel",
+        widthDp = 160, heightDp = 160,
+        background = B.grad(B.c(0xFFFFD6E8), B.c(0xFFD6E4FF), 160), cornerDp = 44f, paddingDp = 18f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0.2f, 1f, 0.35f, color = B.c(0xFF3B2F4A), fs = 0.95f, weight = 500, align = "center", family = "sans"),
+            B.el("d", ElementType.DATE, 0f, 0.58f, 1f, 0.12f, color = B.c(0xFF6A5A7E), fs = 0.85f, weight = 500, align = "center"),
+            B.el("bar", ElementType.BATTERY_BAR, 0.2f, 0.82f, 0.6f, 0.08f, color = B.c(0xFF8E6FD1), color2 = B.c(0x44FFFFFF)),
+        ),
+    )
+
+    private val deviceInfo = WidgetDesign(
+        id = "tpl_device_info", name = "Device Card", category = "Device information", style = "Digital dashboard",
+        widthDp = 320, heightDp = 150,
+        background = B.solid(0xFF0E1A24), cornerDp = 24f, borderDp = 1f, border = B.c(0x3322D3EE), paddingDp = 16f,
+        elements = listOf(
+            B.el("m", ElementType.DEVICE_MODEL, 0f, 0f, 0.7f, 0.2f, fs = 0.8f, weight = 700),
+            B.el("v", ElementType.ANDROID_VERSION, 0f, 0.2f, 0.7f, 0.14f, color = B.c(0xFF22D3EE), fs = 0.8f, weight = 500),
+            B.el("sl", ElementType.TEXT, 0f, 0.46f, 0.3f, 0.13f, color = B.c(0x99FFFFFF), fs = 0.8f, text = "Storage"),
+            B.el("sb", ElementType.STORAGE_BAR, 0.3f, 0.5f, 0.7f, 0.07f, color = B.c(0xFF22D3EE), color2 = B.c(0x22FFFFFF)),
+            B.el("rl", ElementType.TEXT, 0f, 0.66f, 0.3f, 0.13f, color = B.c(0x99FFFFFF), fs = 0.8f, text = "Memory"),
+            B.el("rt", ElementType.RAM_TEXT, 0.3f, 0.66f, 0.7f, 0.13f, fs = 0.8f, weight = 500, align = "end"),
+            B.el("ul", ElementType.TEXT, 0f, 0.86f, 0.3f, 0.13f, color = B.c(0x99FFFFFF), fs = 0.8f, text = "Uptime"),
+            B.el("ut", ElementType.UPTIME, 0.3f, 0.86f, 0.7f, 0.13f, fs = 0.8f, weight = 500, align = "end"),
+            B.el("ring", ElementType.BATTERY_RING, 0.78f, 0f, 0.22f, 0.4f, color = B.c(0xFF22D3EE), color2 = B.c(0x22FFFFFF), fs = 0.5f, weight = 600),
+        ),
+    )
+
+    private val dataViz = WidgetDesign(
+        id = "tpl_data_rings", name = "System Rings", category = "Device information", style = "Data visualization",
+        widthDp = 320, heightDp = 320,
+        background = B.grad(B.c(0xFF16131F), B.c(0xFF0B1B2B), 150), cornerDp = 36f, paddingDp = 18f,
+        elements = listOf(
+            B.el("c", ElementType.CLOCK, 0f, 0f, 0.55f, 0.2f, fs = 0.9f, weight = 300),
+            B.el("d", ElementType.DATE, 0f, 0.2f, 0.55f, 0.07f, color = B.c(0xAAFFFFFF), fs = 0.85f, weight = 500),
+            B.el("r1", ElementType.BATTERY_RING, 0f, 0.33f, 0.46f, 0.3f, color = B.c(0xFF7CF29C), fs = 0.5f, weight = 600),
+            B.el("l1", ElementType.TEXT, 0f, 0.65f, 0.46f, 0.06f, color = B.c(0xAAFFFFFF), fs = 0.85f, align = "center", text = "Battery"),
+            B.el("r2", ElementType.STORAGE_RING, 0.54f, 0.33f, 0.46f, 0.3f, color = B.c(0xFF7C9CFF), fs = 0.5f, weight = 600),
+            B.el("l2", ElementType.TEXT, 0.54f, 0.65f, 0.46f, 0.06f, color = B.c(0xAAFFFFFF), fs = 0.85f, align = "center", text = "Storage"),
+            B.el("n", ElementType.NETWORK, 0f, 0.8f, 0.5f, 0.07f, fs = 0.85f, weight = 600, action = B.settings(PANEL_INTERNET)),
+            B.el("rm", ElementType.RAM_TEXT, 0f, 0.89f, 0.5f, 0.07f, color = B.c(0xAAFFFFFF), fs = 0.85f),
+            B.el("up", ElementType.UPTIME, 0.5f, 0.89f, 0.5f, 0.07f, color = B.c(0xAAFFFFFF), fs = 0.85f, align = "end"),
+        ),
+    )
+
+    private val systemRow = WidgetDesign(
+        id = "tpl_system_row", name = "Quick Controls", category = "System settings", style = "Premium dark",
+        widthDp = 320, heightDp = 70,
+        background = B.grad(B.c(0xFF1C1C24), B.c(0xFF111116), 120), cornerDp = 30f, borderDp = 1f, border = B.c(0x22FFFFFF), paddingDp = 10f,
+        elements = listOf(
+            B.el("i1", ElementType.ICON, 0.02f, 0.1f, 0.18f, 0.8f, text = "wifi", action = B.settings(PANEL_INTERNET)),
+            B.el("i2", ElementType.ICON, 0.26f, 0.1f, 0.18f, 0.8f, text = "bluetooth", action = B.settings("android.settings.BLUETOOTH_SETTINGS")),
+            B.el("i3", ElementType.ICON, 0.5f, 0.1f, 0.18f, 0.8f, text = "brightness", action = B.settings("android.settings.DISPLAY_SETTINGS")),
+            B.el("i4", ElementType.ICON, 0.74f, 0.1f, 0.18f, 0.8f, text = "volume", action = B.settings(PANEL_VOLUME)),
+        ),
+    )
+
+    private val appDock = WidgetDesign(
+        id = "tpl_app_dock", name = "App Dock", category = "Installed applications", style = "Glass",
+        widthDp = 320, heightDp = 80,
+        background = B.grad(B.c(0x55FFFFFF), B.c(0x22FFFFFF), 120), cornerDp = 32f, borderDp = 1f, border = B.c(0x44FFFFFF), paddingDp = 10f,
+        elements = (0 until 4).map { i ->
+            B.el("a$i", ElementType.APP_ICON, 0.02f + i * 0.25f, 0f, 0.21f, 1f, radius = 14f)
+        },
+    )
+
+    private val appGrid = WidgetDesign(
+        id = "tpl_app_grid", name = "App Grid", category = "Installed applications", style = "Premium dark",
+        widthDp = 320, heightDp = 320,
+        background = B.solid(0xFF14141A), cornerDp = 36f, paddingDp = 16f,
+        elements = (0 until 16).map { i ->
+            B.el("a$i", ElementType.APP_ICON, (i % 4) * 0.25f + 0.02f, (i / 4) * 0.25f + 0.02f, 0.21f, 0.21f, radius = 16f)
+        },
+    )
+
+    val all: List<WidgetDesign> = listOf(
+        minimalClock, materialYou, nothingMono, glassDash, gradientWide, editorial, highContrast,
+        pastel, deviceInfo, dataViz, systemRow, appDock, appGrid,
+    )
+
+    fun byId(id: String): WidgetDesign? = all.firstOrNull { it.id == id }
+    val categories: List<String> get() = all.map { it.category }.distinct()
+}
