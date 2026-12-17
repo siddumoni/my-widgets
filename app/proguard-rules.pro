@@ -1,0 +1,2 @@
+-keep class com.aura.widgets.**$$serializer { *; }
+-keepclassmembers class com.aura.widgets.** { *** Companion; }
