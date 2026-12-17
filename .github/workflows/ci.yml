@@ -13,12 +13,15 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
-      - name: Lint
-        run: ./gradlew lintDebug --stacktrace
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Unit tests, lint, debug APK
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest lintDebug assembleDebug --continue --stacktrace 2>&1 | tee build.log
+      - name: Summarize failures as annotations
+        if: failure()
+        run: |
+          msg=$(grep -E '^(e: |w: .*error|.*FAILED|.*error:|> Task .*FAILED|.*Exception|.*What went wrong)' -A2 build.log | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=build-failures::${msg}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
