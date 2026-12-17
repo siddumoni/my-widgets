@@ -57,6 +57,13 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val nav = rememberNavController()
                     NavHost(nav, startDestination = "main") {
+                        composable(
+                            "studio/{id}",
+                            arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType }),
+                        ) {
+                            val vm = auraViewModel { app, saved -> com.aura.widgets.ui.StudioViewModel(app, saved) }
+                            com.aura.widgets.ui.StudioScreen(vm, onBack = { nav.popBackStack() })
+                        }
                         composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }) }
                     }
                 }

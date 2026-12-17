@@ -62,3 +62,17 @@ class DesignTest {
         assertTrue(filterDesigns(items, "", "Clocks").all { it.design.category == "Clocks" })
     }
 }
+
+class HistoryTest {
+    @Test fun undoRedoAndCoalesce() {
+        val h = com.aura.widgets.core.model.History(0)
+        h.push(1); h.push(2)
+        h.replace(3)
+        assertEquals(3, h.current)
+        assertEquals(1, h.undo())
+        assertEquals(3, h.redo())
+        assertTrue(h.canUndo)
+        h.undo(); h.push(9)
+        assertTrue(!h.canRedo)
+    }
+}
