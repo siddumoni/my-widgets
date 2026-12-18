@@ -47,8 +47,6 @@ data class AppSettings(
     val aiEndpoint: String = "https://api.openai.com/v1/chat/completions",
     val aiModel: String = "",
     // Quick Settings tile targets
-    val tileApp: String = "",
-    val tileSetting: String = "android.settings.SETTINGS",
 )
 
 /** Backup-safe subset of settings (never secrets). */
@@ -89,8 +87,6 @@ class SettingsStore(private val ctx: Context) {
         val aiProvider = stringPreferencesKey("ai_provider")
         val aiEndpoint = stringPreferencesKey("ai_endpoint")
         val aiModel = stringPreferencesKey("ai_model")
-        val tileApp = stringPreferencesKey("tile_app")
-        val tileSetting = stringPreferencesKey("tile_setting")
     }
 
     val flow: Flow<AppSettings> = ctx.dataStore.data.map { p ->
@@ -113,8 +109,6 @@ class SettingsStore(private val ctx: Context) {
             aiProvider = p[K.aiProvider] ?: d.aiProvider,
             aiEndpoint = p[K.aiEndpoint] ?: d.aiEndpoint,
             aiModel = p[K.aiModel] ?: d.aiModel,
-            tileApp = p[K.tileApp] ?: d.tileApp,
-            tileSetting = p[K.tileSetting] ?: d.tileSetting,
         )
     }
 
@@ -139,8 +133,6 @@ class SettingsStore(private val ctx: Context) {
             p[K.aiProvider] = s.aiProvider
             p[K.aiEndpoint] = s.aiEndpoint
             p[K.aiModel] = s.aiModel
-            p[K.tileApp] = s.tileApp
-            p[K.tileSetting] = s.tileSetting
         }
     }
 

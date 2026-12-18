@@ -305,7 +305,54 @@ object Templates {
         ),
     )
 
+
+    private fun tile(id: String, name: String, cat: String, style: String, icon: String, label: String, action: ClickAction,
+                     bg: Background, fg: Long, accent: Long, corner: Float = 28f, family: String = "sans", live: ElementType? = null) = WidgetDesign(
+        id = id, name = name, category = cat, style = style, widthDp = 160, heightDp = 160,
+        background = bg, cornerDp = corner, paddingDp = 16f, action = action,
+        elements = listOf(
+            B.el("i", ElementType.ICON, 0f, 0.05f, 0.4f, 0.4f, text = icon, color = B.c(accent)),
+            B.el("l", ElementType.TEXT, 0f, 0.62f, 1f, 0.16f, text = label, color = B.c(fg), fs = 0.75f, weight = 600, family = family),
+            if (live != null) B.el("v", live, 0f, 0.8f, 1f, 0.13f, color = B.c(fg and 0x00FFFFFF or 0x99000000), fs = 0.7f, family = family)
+            else B.el("v", ElementType.BATTERY_PERCENT, 0.6f, 0.05f, 0.4f, 0.14f, color = B.c(fg and 0x00FFFFFF or 0x99000000), fs = 0.7f, align = "end", family = family),
+        ),
+    )
+
+    private val wifiTile = tile("tpl_wifi", "Wi-Fi Tile", "Wi-Fi", "Cyberpunk", "wifi", "Wi-Fi", B.settings(PANEL_INTERNET),
+        B.grad(B.c(0xFF1A0033), B.c(0xFF3D0066)), 0xFFFFFFFF, 0xFFFF2BD6, live = ElementType.NETWORK)
+    private val btTile = tile("tpl_bluetooth", "Bluetooth Tile", "Bluetooth", "Neon", "bluetooth", "Bluetooth", B.settings("android.settings.BLUETOOTH_SETTINGS"),
+        B.solid(0xFF05080F), 0xFFFFFFFF, 0xFF2D7BFF, family = "mono", live = ElementType.DEVICE_MODEL)
+    private val volTile = tile("tpl_volume", "Volume Tile", "Volume", "Retro", "volume", "Volume", B.settings(PANEL_VOLUME),
+        B.solid(0xFFF2E4C4), 0xFF3B2A14, 0xFFC4572B, corner = 14f, family = "serif", live = ElementType.DEVICE_MODEL)
+    private val brightTile = tile("tpl_brightness", "Brightness Tile", "Brightness", "Sunset", "brightness", "Display", B.settings("android.settings.DISPLAY_SETTINGS"),
+        B.grad(B.c(0xFFFF8A3D), B.c(0xFFB3205F), 160), 0xFFFFFFFF, 0xFFFFF3C4, live = ElementType.BATTERY_STATUS)
+    private val netTile = tile("tpl_network", "Network Status", "Network", "Terminal", "airplane", "Network", B.settings("android.settings.WIRELESS_SETTINGS"),
+        B.solid(0xFF0A0F0A), 0xFF9CFF9C, 0xFF3DFF3D, corner = 8f, family = "mono", live = ElementType.NETWORK)
+    private val batteryTile = tile("tpl_battery_tile", "Battery Tile", "Battery", "Paper", "battery", "Battery", B.settings("android.settings.BATTERY_SAVER_SETTINGS"),
+        B.solid(0xFFFAF7F0), 0xFF222222, 0xFF2E7D32, corner = 20f, family = "serif", live = ElementType.BATTERY_STATUS)
+    private val storageTile = tile("tpl_storage_tile", "Storage Tile", "Storage", "Aurora", "storage", "Storage", B.settings("android.settings.INTERNAL_STORAGE_SETTINGS"),
+        B.grad(B.c(0xFF0F2027), B.c(0xFF2C5364), 140), 0xFFFFFFFF, 0xFF7FFFD4, live = ElementType.STORAGE_TEXT)
+    private val habit = WidgetDesign(
+        id = "tpl_habits", name = "Habit Tracker", category = "Productivity", style = "Brutalist",
+        widthDp = 200, heightDp = 200, background = B.solid(0xFFFFE14D), cornerDp = 6f, borderDp = 3f, border = B.c(0xFF000000), paddingDp = 14f,
+        elements = listOf(
+            B.el("h", ElementType.TEXT, 0f, 0f, 1f, 0.14f, text = "TODAY", color = B.c(0xFF000000), weight = 900, family = "condensed", fs = 0.85f),
+            B.el("l", ElementType.TODO, 0f, 0.2f, 1f, 0.8f, color = B.c(0xFF000000), color2 = B.c(0x55000000), fs = 0.55f, weight = 700, family = "condensed",
+                text = "[ ] Workout\n[ ] Read 20 min\n[ ] Study DevOps\n[ ] Sleep by 11"),
+        ),
+    )
+    private val stopwatch = WidgetDesign(
+        id = "tpl_timer_shortcut", name = "Timer and Stopwatch", category = "Reminders", style = "Soft glass",
+        widthDp = 160, heightDp = 160, background = B.grad(B.c(0x66FFFFFF), B.c(0x22FFFFFF)), cornerDp = 36f, borderDp = 1f, border = B.c(0x55FFFFFF), paddingDp = 16f,
+        elements = listOf(
+            B.el("i", ElementType.ICON, 0.3f, 0.05f, 0.4f, 0.4f, text = "clock", action = ClickAction("clock", "timers")),
+            B.el("l", ElementType.TEXT, 0f, 0.58f, 1f, 0.16f, text = "Timer", align = "center", weight = 600, action = ClickAction("clock", "timers")),
+            B.el("a", ElementType.TEXT, 0f, 0.78f, 1f, 0.14f, text = "Alarms", align = "center", color = B.c(0xB3FFFFFF), fs = 0.7f, action = ClickAction("clock", "alarms")),
+        ),
+    )
+
     val all: List<WidgetDesign> = listOf(
+        wifiTile, btTile, volTile, brightTile, netTile, batteryTile, storageTile, habit, stopwatch,
         mediaPlayer, todoCard, noteCard, countdown, agenda, worldClock, quickTools,
         weatherCard, weatherDot,
         minimalClock, materialYou, nothingMono, glassDash, gradientWide, editorial, highContrast,

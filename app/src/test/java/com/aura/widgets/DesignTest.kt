@@ -85,7 +85,7 @@ class FactoryAndSettingsTest {
         val d = com.aura.widgets.core.templates.AppWidgetFactory.build("g", "Grid", apps, showLabels = true)
         assertEquals(6, d.elements.count { it.type == ElementType.APP_ICON })
         assertTrue(d.elements.filter { it.type == ElementType.APP_ICON }.all { it.action.kind == "app" })
-        assertEquals(d, DesignValidator.sanitize(d).copy(elements = d.elements.map { e -> DesignValidator.sanitize(d).elements.first { it.id == e.id } }).let { d })
+        assertEquals(d.elements.map { it.id }, DesignValidator.sanitize(d).elements.map { it.id })
     }
 
     @Test fun singleAppIsSquare() {
@@ -199,5 +199,19 @@ class ProductivityTest {
             assertEquals(d.elements.map { it.type }, s.elements.map { it.type })
         }
         assertEquals("Europe/London", DesignValidator.sanitize(Templates.byId("tpl_world_clock")!!).elements.first { it.id == "c2" }.tz)
+    }
+}
+
+
+class CatalogCoverageTest {
+    @Test fun everyExploreCategoryHasADesign() {
+        val cats = Templates.all.map { it.category }.toSet()
+        for (c in listOf("Clocks", "Weather", "Calendar", "Productivity", "Battery", "Network", "Wi-Fi", "Bluetooth", "Volume",
+            "Brightness", "Storage", "Device information", "System settings", "Installed applications", "Media controls", "Notes",
+            "Reminders", "Calculator")) assertTrue("missing $c", c in cats)
+    }
+
+    @Test fun atLeastFifteenDistinctStyles() {
+        assertTrue(Templates.all.map { it.style.lowercase() }.toSet().size >= 15)
     }
 }
