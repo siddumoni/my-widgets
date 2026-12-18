@@ -1,27 +1,23 @@
-# PROJECT_STATUS
+# Project status (updated 2026-12-18)
 
-**Phase:** 3–4 (widget engine + first UI). **Build (CI):** scaffold green; widget/UI commit pending CI. **Tests:** unit tests added (DesignTest), not yet run in CI.
+CI (`./gradlew testDebugUnitTest lintDebug assembleDebug`) is green on `main` at c8c82d5. Nothing has been run on a real device.
 
-## Done (committed or in working tree)
-- Gradle project, CI workflow (tests+lint+assembleDebug, APK artifact, failure annotations)
-- Design model/validator/JSON, Palette (Material You tokens), IconPainter, WidgetRenderer, DeviceData
-- 13 templates; Room + repository + DataStore settings + Keystore SecretStore
-- 4 AppWidget providers, WidgetUpdater (multi-size RemoteViews, TextClock overlays, 6x6 click cells), WorkManager refresh, pin flow, ConfigureActivity
-- Theme, DesignPreview, Home, Explore (search/category/grid-list/favourites/dialog), pager navigation
-
-## Pending (in order)
-1. Studio (editor, drag, undo/redo, element mgmt, background image) + route `studio/{id}` ("new" = blank)
-2. Capability registry + System Controls + Settings Explorer + `<queries>` for settings intents
-3. Quick Settings tiles (flashlight, internet panel, volume panel, app, setting) + add-tile flow
-4. Apps browser + app grid/dock/single-app widget generator
-5. Settings screen (theme/accent/radius/spacing/transparency/anim/refresh), Permissions page, Backup export/import
-6. AI assistant (`ai/`: OpenAI-compatible + Anthropic client, rule-based offline fallback, validation) + route `assistant`
-7. Weather (Open-Meteo, cached) element types + media widgets (notification listener) + productivity widgets
-8. README, more templates (neumorphic, futuristic…), perf pass, instrumented/UI tests
-
-## Known issues
-- Routes `studio/{id}` and `assistant` are navigated to but not yet defined (crash if tapped) until items 1 and 6.
-- Nothing verified on a real device yet.
+## Done
+- Build/CI, release workflow (optional signing via GitHub Secrets), README
+- Widget engine (4 providers, bitmap + TextClock overlays incl. per-element time zone, click grid, pin flow, WorkManager refresh)
+- Home, Explore, Widget Studio (+ editors for note/todo/countdown), System controls, 5 Quick Settings tiles, Apps, Settings Explorer, Settings/backup, Permissions
+- Weather (Open-Meteo), AI assistant (BYO key, offline generator)
+- Media widgets: `media/Media.kt` (MediaSessionManager via NotificationListenerService access, transport via MediaReceiver)
+- Productivity: NOTE, TODO (tap to tick, TodoReceiver), COUNTDOWN, CALENDAR_NEXT/AGENDA (READ_CALENDAR, optional), world clock (tz), clock/calculator shortcuts
+- 22 built-in templates; unit tests: Design, History, Factory/Settings, Ai, Weather, Productivity
 
 ## Exact next task
-Check CI result of latest push; fix compile errors; then build Studio (item 1).
+1. More distinct theme families to reach 15 styles (neumorphic/futuristic/premium dark exist once each; add Wi-Fi, Bluetooth, Volume, Brightness designs for empty Explore categories)
+2. Studio: resize handles / pinch
+3. Tidy: unused `tileApp`/`tileSetting` in AppSettings; trivial assertion in `appGridBuildsClickableIcons`
+4. Inspect lint warnings; Room/ViewModel tests (need Robolectric/instrumented)
+5. Final delivery report
+
+## Known gaps
+- Media/calendar widgets need user-granted notification access / calendar permission; untested on device
+- Reminders category has only the countdown; habit tracker, stopwatch widget not implemented

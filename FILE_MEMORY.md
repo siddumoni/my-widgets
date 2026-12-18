@@ -7,3 +7,6 @@
 - widget/{WidgetUpdater,Providers,Actions,Pinning,ConfigureActivity}.kt — widget engine
 - ui/{Theme,Preview,Vm,LibraryViewModel,Home,Explore}.kt, MainActivity.kt — Compose UI
 (Git blob hashes: add when files stabilise.)
+
+## Added 2026-12-18
+- `media/Media.kt` MediaState, AuraNotificationListener · `core/model/Productivity.kt` Countdown/Todo · `data/CalendarData.kt` · `widget/Providers.kt` TodoReceiver, MediaReceiver
