@@ -150,6 +150,12 @@ class StudioViewModel(private val app: AuraApp, saved: SavedStateHandle) : ViewM
         }
     }
 
+    fun resize(id: String, dw: Float, dh: Float) = edit("resize:$id") { d ->
+        d.copy(elements = d.elements.map {
+            if (it.id == id) it.copy(w = (it.w + dw).coerceIn(0.03f, 1.5f), h = (it.h + dh).coerceIn(0.03f, 1.5f)) else it
+        })
+    }
+
     fun setBackground(f: (Background) -> Background) = edit("bg") { it.copy(background = f(it.background)) }
 
     fun importBackground(ctx: Context, uri: Uri) = viewModelScope.launch {

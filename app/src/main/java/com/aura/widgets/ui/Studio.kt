@@ -152,7 +152,7 @@ fun StudioScreen(vm: StudioViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Live preview (same renderer as the home screen). Tap selects the topmost element, drag moves it. */
+/** Live preview (same renderer as the home screen). Tap selects the topmost element, drag moves it, the corner dot resizes. */
 @Composable
 private fun EditablePreview(vm: StudioViewModel) {
     val d = vm.design
@@ -175,13 +175,28 @@ private fun EditablePreview(vm: StudioViewModel) {
                 }
             }
             .pointerInput(Unit) {
-                detectDragGestures { change, drag ->
+                var resizing = false
+                detectDragGestures(
+                    onDragStart = { start ->
+                        val dd = currentD
+                        val e = dd.elements.firstOrNull { it.id == currentSel }
+                        resizing = false
+                        if (e != null) {
+                            val pad = dd.paddingDp * (size.width / dd.widthDp)
+                            val cx = pad + (e.x + e.w) * (size.width - 2 * pad)
+                            val cy = pad + (e.y + e.h) * (size.height - 2 * pad)
+                            resizing = kotlin.math.abs(start.x - cx) < 28.dp.toPx() && kotlin.math.abs(start.y - cy) < 28.dp.toPx()
+                        }
+                    },
+                ) { change, drag ->
                     val id = currentSel ?: return@detectDragGestures
                     change.consume()
                     val dd = currentD
                     val density = size.width / dd.widthDp
                     val pad = dd.paddingDp * density
-                    vm.nudge(id, drag.x / (size.width - 2 * pad), drag.y / (size.height - 2 * pad))
+                    val fx = drag.x / (size.width - 2 * pad)
+                    val fy = drag.y / (size.height - 2 * pad)
+                    if (resizing) vm.resize(id, fx, fy) else vm.nudge(id, fx, fy)
                 }
             }
             .drawWithContent {
@@ -195,6 +210,7 @@ private fun EditablePreview(vm: StudioViewModel) {
                     primary, Offset(pad + e.x * cw, pad + e.y * ch), Size(e.w * cw, e.h * ch),
                     style = Stroke(width = 2.dp.toPx()),
                 )
+                drawCircle(primary, 7.dp.toPx(), Offset(pad + (e.x + e.w) * cw, pad + (e.y + e.h) * ch))
             },
     ) {
         DesignPreview(d, Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium))
