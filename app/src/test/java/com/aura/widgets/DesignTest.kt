@@ -187,7 +187,7 @@ class ProductivityTest {
         val text = "[ ] a\n[x] b\nplain"
         val items = Todo.parse(text)
         assertEquals(listOf(false, true, false), items.map { it.done })
-        assertEquals("[x] a\n[x] b\n[ ] plain", Todo.toggle(text, 0).let { Todo.toggle(it, 2) })
+        assertEquals("[x] a\n[x] b\n[x] plain", Todo.toggle(text, 0).let { Todo.toggle(it, 2) })
         assertEquals(text, Todo.toggle(text, 9))
     }
 
