@@ -50,3 +50,27 @@ Settings > AI assistant: choose provider, endpoint (https), model name and API k
 - *Weather shows “Set weather location”*: Settings > Weather > pick a city.
 - *“Add to home screen” does nothing*: your launcher lacks pinning; use the launcher's widget picker and choose a design when asked.
 - *AI errors*: check endpoint, model name and key; the message from the provider is shown.
+
+## Signed release build (optional)
+
+Debug APKs from CI are signed with a throwaway debug key, so Play Protect may warn when you sideload them
+(More details > Install anyway). For a stable signing identity, create your own keystore **on your own machine**:
+
+```bash
+keytool -genkeypair -v -keystore aura-release.jks -alias aura \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 aura-release.jks > aura-release.b64   # macOS: base64 -i aura-release.jks
+```
+
+Then in GitHub: Settings > Secrets and variables > Actions, add:
+
+| Secret | Value |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | contents of `aura-release.b64` |
+| `SIGNING_KEYSTORE_PASSWORD` | keystore password |
+| `SIGNING_KEY_ALIAS` | `aura` |
+| `SIGNING_KEY_PASSWORD` | key password |
+
+Run Actions > Release > Run workflow and download the signed APK/AAB from the run's artifacts.
+Never commit the `.jks` file or passwords (both are git-ignored / secret-only). Keep a backup of the keystore:
+updates must be signed with the same key.
