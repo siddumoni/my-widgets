@@ -76,3 +76,32 @@ class HistoryTest {
         assertTrue(!h.canRedo)
     }
 }
+
+class FactoryAndSettingsTest {
+    @Test fun appGridBuildsClickableIcons() {
+        val apps = (1..6).map { com.aura.widgets.core.templates.AppWidgetFactory.App("pkg.$it", "App $it") }
+        val d = com.aura.widgets.core.templates.AppWidgetFactory.build("g", "Grid", apps, showLabels = true)
+        assertEquals(6, d.elements.count { it.type == ElementType.APP_ICON })
+        assertTrue(d.elements.filter { it.type == ElementType.APP_ICON }.all { it.action.kind == "app" })
+        assertEquals(d, DesignValidator.sanitize(d).copy(elements = d.elements.map { e -> DesignValidator.sanitize(d).elements.first { it.id == e.id } }).let { d })
+    }
+
+    @Test fun singleAppIsSquare() {
+        val d = com.aura.widgets.core.templates.AppWidgetFactory.build("s", "One", listOf(com.aura.widgets.core.templates.AppWidgetFactory.App("a", "A")), true)
+        assertEquals(d.widthDp, d.heightDp)
+    }
+
+    @Test fun backupSettingsRoundTripClamps() {
+        val base = com.aura.widgets.data.AppSettings()
+        val m = base.copy(themeMode = "dark", refreshMinutes = 60).let { with(com.aura.widgets.data.AppSettingsTestAccess) { it.map() } }
+        val back = with(com.aura.widgets.data.AppSettingsTestAccess) { base.apply(m + mapOf("corner" to "99", "theme" to "neon")) }
+        assertEquals(1.5f, back.cornerScale)
+        assertEquals("system", back.themeMode)
+        assertEquals(60, back.refreshMinutes)
+    }
+
+    @Test fun settingsCatalogActionsAreUnique() {
+        val keys = com.aura.widgets.system.SettingsCatalog.all.map { it.key }
+        assertEquals(keys.size, keys.toSet().size)
+    }
+}

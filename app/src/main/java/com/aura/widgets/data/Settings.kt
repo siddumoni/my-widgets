@@ -51,6 +51,25 @@ data class AppSettings(
     val tileSetting: String = "android.settings.SETTINGS",
 )
 
+/** Backup-safe subset of settings (never secrets). */
+fun AppSettings.toBackupMap(): Map<String, String> = mapOf(
+    "theme" to themeMode, "dynamic" to dynamicColor.toString(), "accent" to accent.toString(),
+    "corner" to cornerScale.toString(), "spacing" to spacingScale.toString(), "transparency" to transparency.toString(),
+    "anim" to animationIntensity.toString(), "haptics" to haptics.toString(), "refresh" to refreshMinutes.toString(),
+)
+
+fun AppSettings.applyBackupMap(m: Map<String, String>): AppSettings = copy(
+    themeMode = m["theme"]?.takeIf { it in setOf("system", "light", "dark") } ?: themeMode,
+    dynamicColor = m["dynamic"]?.toBooleanStrictOrNull() ?: dynamicColor,
+    accent = m["accent"]?.toLongOrNull() ?: accent,
+    cornerScale = m["corner"]?.toFloatOrNull()?.coerceIn(0.5f, 1.5f) ?: cornerScale,
+    spacingScale = m["spacing"]?.toFloatOrNull()?.coerceIn(0.75f, 1.5f) ?: spacingScale,
+    transparency = m["transparency"]?.toFloatOrNull()?.coerceIn(0f, 1f) ?: transparency,
+    animationIntensity = m["anim"]?.toFloatOrNull()?.coerceIn(0f, 1f) ?: animationIntensity,
+    haptics = m["haptics"]?.toBooleanStrictOrNull() ?: haptics,
+    refreshMinutes = m["refresh"]?.toIntOrNull()?.takeIf { it in setOf(15, 30, 60, 180) } ?: refreshMinutes,
+)
+
 class SettingsStore(private val ctx: Context) {
     private object K {
         val theme = stringPreferencesKey("theme")
@@ -175,4 +194,10 @@ class SecretStore(ctx: Context) {
         const val AI_KEY = "ai_api_key"
         private const val ALIAS = "aura_secret_key"
     }
+}
+
+/** Test hook so unit tests can reach the extension helpers without Android types. */
+object AppSettingsTestAccess {
+    fun AppSettings.map() = toBackupMap()
+    fun AppSettings.apply(m: Map<String, String>) = applyBackupMap(m)
 }

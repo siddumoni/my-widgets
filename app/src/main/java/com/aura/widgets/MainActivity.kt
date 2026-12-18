@@ -44,7 +44,9 @@ private data class Tab(val label: String, val icon: ImageVector)
 private val tabs = listOf(
     Tab("Home", Icons.Default.Home),
     Tab("Explore", Icons.Default.Widgets),
+    Tab("Apps", Icons.Default.Apps),
     Tab("System", Icons.Default.Tune),
+    Tab("Settings", Icons.Default.Settings),
 )
 
 class MainActivity : ComponentActivity() {
@@ -57,7 +59,10 @@ class MainActivity : ComponentActivity() {
             AuraTheme(s) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val nav = rememberNavController()
-                    NavHost(nav, startDestination = "main") {
+                    val anim = s.animationIntensity
+                    val enter = if (anim < 0.05f) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween((300 * anim).toInt()))
+                    val exit = if (anim < 0.05f) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween((200 * anim).toInt()))
+                    NavHost(nav, startDestination = "main", enterTransition = { enter }, exitTransition = { exit }, popEnterTransition = { enter }, popExitTransition = { exit }) {
                         composable(
                             "studio/{id}",
                             arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType }),
@@ -65,7 +70,8 @@ class MainActivity : ComponentActivity() {
                             val vm = auraViewModel { app, saved -> com.aura.widgets.ui.StudioViewModel(app, saved) }
                             com.aura.widgets.ui.StudioScreen(vm, onBack = { nav.popBackStack() })
                         }
-                        composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }, onExplorer = { nav.navigate("settings_explorer") }) }
+                        composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }, onExplorer = { nav.navigate("settings_explorer") }, onPermissions = { nav.navigate("permissions") }) }
+                        composable("permissions") { com.aura.widgets.ui.PermissionsScreen(onBack = { nav.popBackStack() }) }
                         composable("settings_explorer") { com.aura.widgets.ui.SettingsExplorerScreen(onBack = { nav.popBackStack() }) }
                     }
                 }
@@ -75,10 +81,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @androidx.compose.runtime.Composable
-private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit, onExplorer: () -> Unit) {
+private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit, onExplorer: () -> Unit, onPermissions: () -> Unit) {
     val lib = auraViewModel { app, _ -> LibraryViewModel(app) }
     val pager = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = com.aura.widgets.ui.LocalAuraStyle.current.haptics
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -86,7 +94,7 @@ private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit, onEx
                 tabs.forEachIndexed { i, t ->
                     NavigationBarItem(
                         selected = pager.currentPage == i,
-                        onClick = { scope.launch { pager.animateScrollToPage(i) } },
+                        onClick = { if (haptics) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); scope.launch { pager.animateScrollToPage(i) } },
                         icon = { Icon(t.icon, t.label) },
                         label = { Text(t.label) },
                     )
@@ -99,7 +107,9 @@ private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit, onEx
                 when (page) {
                     0 -> HomeScreen(lib, onCreate = { onStudio("new") }, onAssistant = onAssistant, onExplore = { scope.launch { pager.animateScrollToPage(1) } }, onEdit = onStudio)
                     1 -> ExploreScreen(lib, onEdit = onStudio)
-                    else -> com.aura.widgets.ui.SystemScreen(onExplorer = onExplorer)
+                    2 -> com.aura.widgets.ui.AppsScreen()
+                    3 -> com.aura.widgets.ui.SystemScreen(onExplorer = onExplorer)
+                    else -> com.aura.widgets.ui.SettingsScreen(onPermissions = onPermissions)
                 }
             }
         }

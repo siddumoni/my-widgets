@@ -24,7 +24,7 @@ data class DesignItem(
 data class BackupEntry(val design: WidgetDesign, val favorite: Boolean = false)
 
 @Serializable
-data class Backup(val format: String = "aura-widgets-backup", val version: Int = 1, val designs: List<BackupEntry> = emptyList())
+data class Backup(val format: String = "aura-widgets-backup", val version: Int = 1, val designs: List<BackupEntry> = emptyList(), val settings: Map<String, String> = emptyMap())
 
 class DesignRepository(private val db: AuraDb) {
     private val designs = db.designs()
@@ -84,21 +84,23 @@ class DesignRepository(private val db: AuraDb) {
 
     // ---- Backup -------------------------------------------------------------------------------
 
-    suspend fun exportJson(): String {
+    suspend fun exportJson(settings: Map<String, String> = emptyMap()): String {
         val entries = designs.all().mapNotNull { e ->
             e.toItem()?.takeIf { !it.builtIn }?.let { BackupEntry(it.design, it.favorite) }
         }
-        return Json { encodeDefaults = true; prettyPrint = true }.encodeToString(Backup(designs = entries))
+        return Json { encodeDefaults = true; prettyPrint = true }.encodeToString(Backup(designs = entries, settings = settings))
     }
 
     /** Returns the number of imported designs; throws IllegalArgumentException for foreign files. */
-    suspend fun importJson(text: String): Int {
+    suspend fun importJson(text: String): Int = importFull(text).first
+
+    suspend fun importFull(text: String): Pair<Int, Map<String, String>> {
         val b = try { DesignJson.json.decodeFromString(Backup.serializer(), text) } catch (e: Exception) {
             throw IllegalArgumentException("Not a valid Aura backup file")
         }
         require(b.format == "aura-widgets-backup") { "Not an Aura backup file" }
         b.designs.forEach { save(it.design, builtIn = false, favorite = it.favorite) }
-        return b.designs.size
+        return b.designs.size to b.settings
     }
 
     suspend fun deleteAllUserData() {
