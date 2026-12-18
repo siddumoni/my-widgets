@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
                             com.aura.widgets.ui.StudioScreen(vm, onBack = { nav.popBackStack() })
                         }
                         composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }, onExplorer = { nav.navigate("settings_explorer") }, onPermissions = { nav.navigate("permissions") }) }
+                        composable("assistant") { com.aura.widgets.ui.AssistantScreen(onBack = { nav.popBackStack() }, onOpenStudio = { id -> nav.navigate("studio/$id") }) }
                         composable("permissions") { com.aura.widgets.ui.PermissionsScreen(onBack = { nav.popBackStack() }) }
                         composable("settings_explorer") { com.aura.widgets.ui.SettingsExplorerScreen(onBack = { nav.popBackStack() }) }
                     }

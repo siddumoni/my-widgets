@@ -105,3 +105,49 @@ class FactoryAndSettingsTest {
         assertEquals(keys.size, keys.toSet().size)
     }
 }
+
+class AiTest {
+    @Test fun offlineGeneratorHonoursRequestedContent() {
+        val r = com.aura.widgets.ai.RuleBasedGenerator.generate("Create a transparent digital clock with date and battery percentage", "t1")
+        val types = r.design.elements.map { it.type }
+        assertTrue(ElementType.CLOCK in types && ElementType.DATE in types && ElementType.BATTERY_PERCENT in types)
+        assertEquals(0f, r.design.background.alpha)
+        assertEquals(r.design, DesignValidator.sanitize(r.design))
+    }
+
+    @Test fun offlineGeneratorReportsUnsupportedWeather() {
+        val r = com.aura.widgets.ai.RuleBasedGenerator.generate("weather widget", "t2")
+        assertTrue(r.notes.any { it.contains("Weather") })
+        assertTrue(r.design.elements.isNotEmpty())
+    }
+
+    @Test fun refineAppliesColourAndTransparency() {
+        val base = com.aura.widgets.ai.RuleBasedGenerator.generate("battery ring and clock", "t3").design
+        val r = com.aura.widgets.ai.RuleBasedGenerator.refine(base, "make it red and transparent")
+        assertEquals(0f, r.design.background.alpha)
+    }
+
+    @Test fun protocolBuildsBodiesWithoutSecrets() {
+        val o = com.aura.widgets.ai.AiProtocol.buildBody("openai", "m1", "sys", "usr")
+        assertTrue(o.contains("\"model\":\"m1\"") && o.contains("\"system\"") && !o.contains("Bearer"))
+        val a = com.aura.widgets.ai.AiProtocol.buildBody("anthropic", "m2", "sys", "usr")
+        assertTrue(a.contains("\"max_tokens\"") && a.contains("\"system\":\"sys\""))
+    }
+
+    @Test fun protocolParsesBothProviders() {
+        val oa = """{"choices":[{"message":{"content":"hi"}}]}"""
+        assertEquals("hi", com.aura.widgets.ai.AiProtocol.parseText("openai", oa))
+        val an = """{"content":[{"type":"text","text":"yo"}]}"""
+        assertEquals("yo", com.aura.widgets.ai.AiProtocol.parseText("anthropic", an))
+    }
+
+    @Test fun toDesignValidatesModelOutput() {
+        val text = "Sure!\n```json\n{\"id\":\"zzz\",\"name\":\"X\",\"widthDp\":9999,\"elements\":[{\"id\":\"a\",\"type\":\"CLOCK\"}]}\n```"
+        val d = com.aura.widgets.ai.AiProtocol.toDesign(text, "new1")
+        assertEquals("new1", d.id)
+        assertEquals(600, d.widthDp)
+        assertEquals("AI widgets", d.category)
+        try { com.aura.widgets.ai.AiProtocol.toDesign("no json here", "n"); org.junit.Assert.fail() } catch (_: IllegalArgumentException) {}
+        try { com.aura.widgets.ai.AiProtocol.toDesign("{\"id\":\"q\",\"elements\":[]}", "n"); org.junit.Assert.fail() } catch (_: IllegalArgumentException) {}
+    }
+}

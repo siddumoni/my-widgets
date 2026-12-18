@@ -117,6 +117,9 @@ fun SettingsScreen(onPermissions: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
 
+        SectionTitle("AI assistant")
+        AiSettingsCard(vm, s)
+
         SectionTitle("Privacy & data")
         AuraCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,6 +203,39 @@ fun PermissionsScreen(onBack: () -> Unit) {
                 }
             }
             OutlinedButton(onClick = { launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) }) { Text("Open app info") }
+        }
+    }
+}
+
+
+@Composable
+private fun AiSettingsCard(vm: SettingsViewModel, s: com.aura.widgets.data.AppSettings) {
+    var key by remember { mutableStateOf("") }
+    var hasKey by remember { mutableStateOf(vm.hasAiKey()) }
+    var endpoint by remember(s.aiEndpoint) { mutableStateOf(s.aiEndpoint) }
+    var model by remember(s.aiModel) { mutableStateOf(s.aiModel) }
+    AuraCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Bring your own provider. Requests go straight from your phone to the endpoint below; nothing passes through Aura servers.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("openai" to "OpenAI-compatible", "anthropic" to "Anthropic").forEach { (p, l) ->
+                    FilterChip(s.aiProvider == p, { vm.update { it.copy(aiProvider = p, aiEndpoint = com.aura.widgets.ai.AiProtocol.defaultEndpoint(p)) } }, { Text(l) })
+                }
+            }
+            androidx.compose.material3.OutlinedTextField(endpoint, { endpoint = it }, label = { Text("Endpoint (https)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(model, { model = it }, label = { Text("Model name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.OutlinedTextField(
+                key, { key = it }, label = { Text(if (hasKey) "API key saved (enter a new one to replace)" else "API key") }, singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    vm.update { it.copy(aiEndpoint = endpoint.trim(), aiModel = model.trim()) }
+                    if (key.isNotBlank()) { vm.saveAiKey(key); key = ""; hasKey = true }
+                }) { Text("Save") }
+                OutlinedButton(onClick = { vm.resetAi(); hasKey = false; key = "" }) { Text("Reset") }
+            }
+            Text("The key is encrypted with the Android Keystore, never logged, and excluded from backups.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

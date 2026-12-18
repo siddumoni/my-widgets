@@ -22,6 +22,13 @@ import kotlinx.coroutines.withContext
 class SettingsViewModel(app: AuraApp) : ViewModel() {
     private val c = app.container
 
+    fun hasAiKey() = c.secrets.has(com.aura.widgets.data.SecretStore.AI_KEY)
+    fun saveAiKey(key: String) = c.secrets.put(com.aura.widgets.data.SecretStore.AI_KEY, key.trim())
+    fun resetAi() {
+        c.secrets.put(com.aura.widgets.data.SecretStore.AI_KEY, "")
+        update { it.copy(aiProvider = "openai", aiEndpoint = com.aura.widgets.ai.AiProtocol.defaultEndpoint("openai"), aiModel = "") }
+    }
+
     val settings: StateFlow<AppSettings> =
         c.settings.flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
 
