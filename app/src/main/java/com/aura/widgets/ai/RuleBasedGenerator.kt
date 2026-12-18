@@ -22,7 +22,6 @@ object RuleBasedGenerator {
         val notes = ArrayList<String>()
         fun has(vararg w: String) = w.any { p.contains(it) }
 
-        if (has("weather", "temperature", "forecast")) notes += "Weather elements aren't part of designs yet, so the weather part was skipped."
         if (has("music", "media", "song")) notes += "Media elements aren't part of designs yet, so the media part was skipped."
 
         val wants = ArrayList<ElementType>()
@@ -31,6 +30,7 @@ object RuleBasedGenerator {
         if (has("battery", "charge")) wants += if (has("bar")) ElementType.BATTERY_BAR else if (has("ring", "circle")) ElementType.BATTERY_RING else ElementType.BATTERY_PERCENT
         if (has("wifi", "wi-fi", "network", "internet")) wants += ElementType.NETWORK
         if (has("storage", "disk")) wants += ElementType.STORAGE_BAR
+        if (has("weather", "temperature", "forecast")) { wants += ElementType.WEATHER_TEMP; wants += ElementType.WEATHER_CONDITION; if (has("forecast")) wants += ElementType.WEATHER_FORECAST }
         if (has("ram", "memory")) wants += ElementType.RAM_TEXT
         if (has("model", "device")) wants += ElementType.DEVICE_MODEL
         if (has("uptime")) wants += ElementType.UPTIME
@@ -126,6 +126,8 @@ object RuleBasedGenerator {
         ElementType.DATE -> B.el(id, t, x, y, w, h, color = muted, fs = 0.8f, weight = 500, family = family)
         ElementType.BATTERY_BAR, ElementType.STORAGE_BAR -> B.el(id, t, x, y, w, h, color = accent, color2 = B.c(0x33FFFFFF))
         ElementType.BATTERY_RING -> B.el(id, t, x, y, w.coerceAtMost(0.3f), h * 2, color = accent, fs = 0.5f, weight = 600)
+        ElementType.WEATHER_TEMP -> B.el(id, t, x, y, w, h * 1.6f, color = text, fs = 0.95f, weight = 300, family = family)
+        ElementType.WEATHER_CONDITION, ElementType.WEATHER_FORECAST -> B.el(id, t, x, y, w, h, color = muted, fs = 0.8f, weight = 500, family = family)
         else -> B.el(id, t, x, y, w, h, color = text, fs = 0.8f, weight = 500, family = family)
     }
 

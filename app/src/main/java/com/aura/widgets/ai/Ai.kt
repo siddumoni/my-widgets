@@ -26,7 +26,7 @@ object AiPrompt {
  "cornerDp":28,"borderDp":0,"border":{"argb":872415231},"paddingDp":14,"action":{"kind":"open_aura"},
  "elements":[{"id":"e1","type":"CLOCK","x":0,"y":0.3,"w":1,"h":0.35,"text":"","fontScale":0.9,"color":{"argb":4294967295},"color2":{"argb":855638015},"weight":300,"family":"sans","align":"start","format":"","radiusDp":0,"alpha":1,"action":{"kind":"none"}}]}
 Rules:
-- element type is one of: TEXT, CLOCK, DATE, BATTERY_PERCENT, BATTERY_STATUS, BATTERY_BAR, BATTERY_RING, STORAGE_TEXT, STORAGE_BAR, STORAGE_RING, NETWORK, DEVICE_MODEL, ANDROID_VERSION, RAM_TEXT, UPTIME, CPU_ABI, ICON, SHAPE. Weather and media are NOT supported yet; never invent other types.
+- element type is one of: TEXT, CLOCK, DATE, BATTERY_PERCENT, BATTERY_STATUS, BATTERY_BAR, BATTERY_RING, STORAGE_TEXT, STORAGE_BAR, STORAGE_RING, NETWORK, DEVICE_MODEL, ANDROID_VERSION, RAM_TEXT, UPTIME, CPU_ABI, ICON, SHAPE, WEATHER_TEMP, WEATHER_CONDITION, WEATHER_DETAIL, WEATHER_FORECAST, WEATHER_PLACE. Media is NOT supported; never invent other types.
 - x,y,w,h are fractions (0..1) of the padded widget area; keep elements inside it and non-overlapping unless layering is intended.
 - colors: argb is a signed-free decimal of 0xAARRGGBB (e.g. opaque white 4294967295). For wallpaper-matching Material You colours set "token" to one of accent, accent2, onSurface, muted, surface, container (argb then acts as fallback).
 - ICON elements use text = one of wifi, bluetooth, battery, flashlight, settings, volume, brightness, storage, location, moon, apps, clock, phone, rotate, airplane. ICON/other elements may have action {"kind":"settings","target":"android.settings.WIFI_SETTINGS"}.

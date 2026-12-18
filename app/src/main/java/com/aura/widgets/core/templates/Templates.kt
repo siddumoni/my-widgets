@@ -192,7 +192,35 @@ object Templates {
         },
     )
 
+    private val weatherCard = WidgetDesign(
+        id = "tpl_weather_card", name = "Weather Card", category = "Weather", style = "Material You",
+        widthDp = 320, heightDp = 150,
+        background = Background("solid", listOf(B.tok("container", 0xFF2D3A55))), cornerDp = 32f, paddingDp = 18f,
+        action = ClickAction("refresh"),
+        elements = listOf(
+            B.el("t", ElementType.WEATHER_TEMP, 0f, 0.05f, 0.45f, 0.5f, color = B.tok("onSurface"), fs = 0.95f, weight = 300),
+            B.el("c", ElementType.WEATHER_CONDITION, 0f, 0.58f, 0.6f, 0.16f, color = B.tok("accent", 0xFFB9A8FF), fs = 0.8f, weight = 600),
+            B.el("p", ElementType.WEATHER_PLACE, 0.55f, 0.05f, 0.45f, 0.16f, color = B.tok("muted"), fs = 0.8f, align = "end"),
+            B.el("f", ElementType.WEATHER_FORECAST, 0f, 0.82f, 1f, 0.15f, color = B.tok("muted"), fs = 0.75f),
+            B.el("d", ElementType.WEATHER_DETAIL, 0.4f, 0.58f, 0.6f, 0.16f, color = B.tok("onSurface"), fs = 0.7f, align = "end"),
+        ),
+    )
+
+    private val weatherDot = WidgetDesign(
+        id = "tpl_weather_dot", name = "Dot Weather", category = "Weather", style = "Nothing",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFF000000), cornerDp = 32f, borderDp = 1f, border = B.c(0x44FFFFFF), paddingDp = 16f,
+        action = ClickAction("refresh"),
+        elements = listOf(
+            B.el("dot", ElementType.SHAPE, 0.88f, 0f, 0.12f, 0.12f, color = B.c(0xFFFF2B2B), shape = "circle"),
+            B.el("t", ElementType.WEATHER_TEMP, 0f, 0.2f, 1f, 0.42f, fs = 0.95f, weight = 400, family = "mono"),
+            B.el("c", ElementType.WEATHER_CONDITION, 0f, 0.66f, 1f, 0.12f, color = B.c(0xCCFFFFFF), fs = 0.8f, family = "mono"),
+            B.el("p", ElementType.WEATHER_PLACE, 0f, 0.84f, 1f, 0.1f, color = B.c(0x88FFFFFF), fs = 0.8f, family = "mono"),
+        ),
+    )
+
     val all: List<WidgetDesign> = listOf(
+        weatherCard, weatherDot,
         minimalClock, materialYou, nothingMono, glassDash, gradientWide, editorial, highContrast,
         pastel, deviceInfo, dataViz, systemRow, appDock, appGrid,
     )

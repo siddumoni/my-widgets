@@ -115,10 +115,9 @@ class AiTest {
         assertEquals(r.design, DesignValidator.sanitize(r.design))
     }
 
-    @Test fun offlineGeneratorReportsUnsupportedWeather() {
+    @Test fun offlineGeneratorBuildsWeather() {
         val r = com.aura.widgets.ai.RuleBasedGenerator.generate("weather widget", "t2")
-        assertTrue(r.notes.any { it.contains("Weather") })
-        assertTrue(r.design.elements.isNotEmpty())
+        assertTrue(r.design.elements.any { it.type == ElementType.WEATHER_TEMP })
     }
 
     @Test fun refineAppliesColourAndTransparency() {
@@ -149,5 +148,24 @@ class AiTest {
         assertEquals("AI widgets", d.category)
         try { com.aura.widgets.ai.AiProtocol.toDesign("no json here", "n"); org.junit.Assert.fail() } catch (_: IllegalArgumentException) {}
         try { com.aura.widgets.ai.AiProtocol.toDesign("{\"id\":\"q\",\"elements\":[]}", "n"); org.junit.Assert.fail() } catch (_: IllegalArgumentException) {}
+    }
+}
+
+
+class WeatherTest {
+    private val sample = """{"current":{"temperature_2m":21.4,"relative_humidity_2m":60,"weather_code":2,"wind_speed_10m":12.3,"is_day":1},
+      "daily":{"time":["2026-12-18","2026-12-19","2026-12-20","2026-12-21"],"weather_code":[2,61,0,3],"temperature_2m_max":[24,22,25,23],"temperature_2m_min":[18,17,19,18]}}"""
+
+    @Test fun parsesOpenMeteo() {
+        val s = com.aura.widgets.core.weather.WeatherParser.parse(sample, "Chennai, India", true, 1L)
+        assertEquals(21.4f, s.temp)
+        assertEquals(4, s.daily.size)
+        assertEquals("Partly cloudy", com.aura.widgets.core.weather.WeatherParser.describe(s.code))
+        assertEquals("Sat 22°/17°  Sun 25°/19°  Mon 23°/18°", com.aura.widgets.core.weather.WeatherParser.forecastLine(s))
+    }
+
+    @Test fun fahrenheitUrlCarriesUnits() {
+        assertTrue(com.aura.widgets.core.weather.WeatherParser.url(1f, 2f, false).contains("fahrenheit"))
+        assertTrue(!com.aura.widgets.core.weather.WeatherParser.url(1f, 2f, true).contains("fahrenheit"))
     }
 }

@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.aura.widgets.system.SystemState
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private val accents = listOf(0xFF6C4CFFL, 0xFF1FD1C4L, 0xFFFF2B5EL, 0xFFFF8A00L, 0xFF2E7DFFL, 0xFF22C55EL, 0xFFE11D9AL, 0xFF8B5CF6L)
 
@@ -116,6 +118,9 @@ fun SettingsScreen(onPermissions: () -> Unit, modifier: Modifier = Modifier) {
                 Text("Clocks and dates tick on their own. Battery events refresh instantly; this interval covers everything else.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+
+        SectionTitle("Weather")
+        WeatherSettingsCard(vm, s)
 
         SectionTitle("AI assistant")
         AiSettingsCard(vm, s)
@@ -236,6 +241,56 @@ private fun AiSettingsCard(vm: SettingsViewModel, s: com.aura.widgets.data.AppSe
                 OutlinedButton(onClick = { vm.resetAi(); hasKey = false; key = "" }) { Text("Reset") }
             }
             Text("The key is encrypted with the Android Keystore, never logged, and excluded from backups.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+
+@Composable
+private fun WeatherSettingsCard(vm: SettingsViewModel, s: com.aura.widgets.data.AppSettings) {
+    val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var q by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<com.aura.widgets.data.GeoResult>>(emptyList()) }
+    var status by remember { mutableStateOf("") }
+    AuraCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (s.weatherName.isBlank()) "No location set. Weather widgets show “Set weather location” until you pick one." else "Location: ${s.weatherName}", style = MaterialTheme.typography.bodyMedium)
+            androidx.compose.material3.OutlinedTextField(q, { q = it }, label = { Text("Search city") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    scope.launch {
+                        status = "Searching…"
+                        com.aura.widgets.data.WeatherRepository.search(q).onSuccess { results = it; status = if (it.isEmpty()) "No matches" else "" }.onFailure { status = "Search failed: ${it.message}" }
+                    }
+                }, enabled = q.isNotBlank()) { Text("Search") }
+                OutlinedButton(onClick = {
+                    scope.launch {
+                        status = "Refreshing…"
+                        com.aura.widgets.data.WeatherRepository.refresh(ctx, force = true)
+                            .onSuccess { status = if (it == null) "Pick a location first" else "Updated ${it.temp.toInt()}${it.unit}, ${com.aura.widgets.core.weather.WeatherParser.describe(it.code)}"; com.aura.widgets.widget.WidgetUpdater.updateAll(ctx.applicationContext) }
+                            .onFailure { status = "Refresh failed: ${it.message}" }
+                    }
+                }) { Text("Refresh now") }
+            }
+            results.forEach { r ->
+                TextButton(onClick = {
+                    vm.update { it.copy(weatherName = r.name, weatherLat = r.lat, weatherLon = r.lon) }
+                    results = emptyList(); q = ""
+                    scope.launch {
+                        com.aura.widgets.data.WeatherRepository.clear(ctx)
+                        vm.settings.first { it.weatherName == r.name }
+                        com.aura.widgets.data.WeatherRepository.refresh(ctx, force = true)
+                        com.aura.widgets.widget.WidgetUpdater.updateAll(ctx.applicationContext)
+                        status = "Location saved"
+                    }
+                }) { Text(r.name) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Use °C", Modifier.weight(1f)); Switch(s.weatherUnitsCelsius, { v -> vm.update { it.copy(weatherUnitsCelsius = v) } })
+            }
+            if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Data by Open-Meteo (no API key). Cached for 30 minutes; widgets never poll the network while drawing. No location permission is used.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

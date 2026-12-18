@@ -33,8 +33,17 @@ object WidgetUpdater {
 
     fun hasAnyWidgets(ctx: Context) = allIds(ctx).isNotEmpty()
 
-    suspend fun updateAll(ctx: Context) {
-        allIds(ctx).forEach { (id, cls) -> updateOne(ctx, id, cls) }
+    suspend fun updateAll(ctx: Context, forceWeather: Boolean = false) {
+        val ids = allIds(ctx)
+        if (ids.isNotEmpty() && usesWeather(ctx, ids.keys)) com.aura.widgets.data.WeatherRepository.refresh(ctx, force = forceWeather)
+        ids.forEach { (id, cls) -> updateOne(ctx, id, cls) }
+    }
+
+    private suspend fun usesWeather(ctx: Context, ids: Set<Int>): Boolean {
+        val repo = (ctx.applicationContext as AuraApp).container.repo
+        return ids.any { id ->
+            repo.boundDesignId(id)?.let { repo.get(it) }?.design?.elements?.any { it.type.name.startsWith("WEATHER") } == true
+        }
     }
 
     suspend fun updateIds(ctx: Context, ids: IntArray) {

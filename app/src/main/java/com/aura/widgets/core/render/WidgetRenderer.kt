@@ -184,6 +184,11 @@ object WidgetRenderer {
         }
         ElementType.UPTIME -> DeviceData.uptime()
         ElementType.CPU_ABI -> DeviceData.cpuAbi()
+        ElementType.WEATHER_TEMP -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { "${it.temp.toInt()}°" } ?: "--°"
+        ElementType.WEATHER_CONDITION -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { com.aura.widgets.core.weather.WeatherParser.describe(it.code) } ?: "Set weather location"
+        ElementType.WEATHER_DETAIL -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { "${it.humidity}% humidity · ${it.wind.toInt()} ${it.windUnit}" } ?: ""
+        ElementType.WEATHER_FORECAST -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { com.aura.widgets.core.weather.WeatherParser.forecastLine(it) } ?: ""
+        ElementType.WEATHER_PLACE -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.place?.substringBefore(",") ?: ""
         else -> null
     }
 

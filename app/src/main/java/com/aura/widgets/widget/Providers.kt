@@ -68,7 +68,7 @@ class AuraWidget4x4 : BaseAuraProvider() { override val defaultTemplateId = "tpl
 class EventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
-        async { WidgetUpdater.updateAll(app) }
+        async { WidgetUpdater.updateAll(app, forceWeather = intent.action == Actions.ACTION_REFRESH) }
     }
 }
 
