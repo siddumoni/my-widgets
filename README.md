@@ -62,6 +62,14 @@ keytool -genkeypair -v -keystore aura-release.jks -alias aura \
 base64 -w0 aura-release.jks > aura-release.b64   # macOS: base64 -i aura-release.jks
 ```
 
+On Windows PowerShell (keytool comes with a JDK or Android Studio's `jbr\bin`):
+
+```powershell
+$kt = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"   # or "keytool" if a JDK is on PATH
+& $kt -genkeypair -v -keystore aura-release.jks -alias aura -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("aura-release.jks")) | Set-Content aura-release.b64 -NoNewline
+```
+
 Then in GitHub: Settings > Secrets and variables > Actions, add:
 
 | Secret | Value |
