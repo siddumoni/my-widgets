@@ -1,6 +1,6 @@
 # Project status (updated 2026-12-18)
 
-CI (`./gradlew testDebugUnitTest lintDebug assembleDebug`) is green on `main` at c8c82d5. Nothing has been run on a real device.
+CI (`./gradlew testDebugUnitTest lintDebug assembleDebug`) is green on `main` at f63ffe6. Nothing has been run on a real device.
 
 ## Done
 - Build/CI, release workflow (optional signing via GitHub Secrets), README
@@ -9,15 +9,12 @@ CI (`./gradlew testDebugUnitTest lintDebug assembleDebug`) is green on `main` at
 - Weather (Open-Meteo), AI assistant (BYO key, offline generator)
 - Media widgets: `media/Media.kt` (MediaSessionManager via NotificationListenerService access, transport via MediaReceiver)
 - Productivity: NOTE, TODO (tap to tick, TodoReceiver), COUNTDOWN, CALENDAR_NEXT/AGENDA (READ_CALENDAR, optional), world clock (tz), clock/calculator shortcuts
-- 22 built-in templates; unit tests: Design, History, Factory/Settings, Ai, Weather, Productivity
+- 31 built-in templates (23 styles, every Explore category covered); Studio corner-handle resize
+- (earlier) 22 built-in templates; unit tests: Design, History, Factory/Settings, Ai, Weather, Productivity
 
 ## Exact next task
-1. More distinct theme families to reach 15 styles (neumorphic/futuristic/premium dark exist once each; add Wi-Fi, Bluetooth, Volume, Brightness designs for empty Explore categories)
-2. Studio: resize handles / pinch
-3. Tidy: unused `tileApp`/`tileSetting` in AppSettings; trivial assertion in `appGridBuildsClickableIcons`
-4. Inspect lint warnings; Room/ViewModel tests (need Robolectric/instrumented)
-5. Final delivery report
+Feature-complete for v1. Remaining: on-device QA, Room/ViewModel/Compose tests (need Robolectric or instrumented runner), lint-warning review, pinch-to-scale in Studio, per-widget media/calendar polish.
 
 ## Known gaps
 - Media/calendar widgets need user-granted notification access / calendar permission; untested on device
-- Reminders category has only the countdown; habit tracker, stopwatch widget not implemented
+- Stopwatch is a shortcut to the system timer app, not a live in-widget stopwatch (RemoteViews limit)
