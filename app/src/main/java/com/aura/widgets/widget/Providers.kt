@@ -92,3 +92,36 @@ class WidgetRefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWor
         return Result.success()
     }
 }
+
+/** Tick a checklist item from the home screen. */
+class TodoReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val ref = intent.getStringExtra("ref") ?: return
+        val parts = ref.split("|")
+        if (parts.size != 3) return
+        val app = context.applicationContext as AuraApp
+        async {
+            val repo = app.container.repo
+            val item = repo.get(parts[0]) ?: return@async
+            val idx = parts[2].toIntOrNull() ?: return@async
+            val updated = item.design.copy(elements = item.design.elements.map {
+                if (it.id == parts[1]) it.copy(text = com.aura.widgets.core.model.Todo.toggle(it.text, idx)) else it
+            })
+            repo.save(updated, builtIn = item.builtIn, favorite = item.favorite)
+            WidgetUpdater.updateForDesign(app, updated.id)
+        }
+    }
+}
+
+/** Transport buttons on media widgets. */
+class MediaReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val cmd = intent.getStringExtra("cmd") ?: return
+        val app = context.applicationContext as AuraApp
+        async {
+            com.aura.widgets.media.MediaState.send(app, cmd)
+            kotlinx.coroutines.delay(400)
+            WidgetUpdater.updateAll(app)
+        }
+    }
+}

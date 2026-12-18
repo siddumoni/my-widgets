@@ -174,12 +174,17 @@ fun PermissionsScreen(onBack: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val btLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
+    val calLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
     fun launch(i: Intent) { try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Toast.makeText(ctx, "Unavailable on this device", Toast.LENGTH_SHORT).show() } }
     val pkg = Uri.parse("package:${ctx.packageName}")
     val rows = remember(tick) {
         listOf(
             PermRow("Bluetooth state", "Shows whether Bluetooth is on in System controls.", SystemState.hasPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT),
                 { btLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT) }, "App info > Permissions > Nearby devices"),
+            PermRow("Calendar (read-only)", "Optional: shows upcoming events in Agenda widgets. Events stay on your device.", com.aura.widgets.data.CalendarData.granted(ctx),
+                { calLauncher.launch(Manifest.permission.READ_CALENDAR) }, "App info > Permissions > Calendar"),
+            PermRow("Notification access", "Optional: required by Android to read the playing track for media widgets. Aura never reads notification text.", com.aura.widgets.media.MediaState.hasAccess(ctx),
+                { launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, "Same screen: switch it off"),
             PermRow("Modify system settings", "Optional: lets the brightness slider and auto-rotate switch work directly.", SystemState.canWriteSettings(ctx),
                 { launch(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)) }, "Same screen: switch it off"),
             PermRow("Do Not Disturb access", "Optional: lets Aura switch Do Not Disturb on and off.", SystemState.hasDndAccess(ctx),

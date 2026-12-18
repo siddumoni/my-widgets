@@ -243,6 +243,9 @@ private fun SelectedTab(vm: StudioViewModel, ctx: Context) {
     }
     when (e.type) {
         ElementType.TEXT -> OutlinedTextField(e.text, { v -> vm.editElement(e.id, "text") { it.copy(text = v) } }, label = { Text("Text") }, modifier = Modifier.fillMaxWidth())
+        ElementType.NOTE, ElementType.TODO -> OutlinedTextField(e.text, { v -> vm.editElement(e.id, "text") { it.copy(text = v) } },
+            label = { Text(if (e.type == ElementType.TODO) "Items, one per line (prefix [x] when done)" else "Note") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+        ElementType.COUNTDOWN -> OutlinedTextField(e.text, { v -> vm.editElement(e.id, "text") { it.copy(text = v) } }, label = { Text("Target date (yyyy-MM-dd)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         ElementType.ICON -> ChipRow(IconPainter.keys, e.text, { k -> vm.editElement(e.id) { it.copy(text = k) } }, "Icon")
         ElementType.APP_ICON -> OutlinedButton(onClick = { appPicker = true }) { Text(if (e.text.isBlank()) "Choose app" else "App: ${e.text}") }
         else -> {}

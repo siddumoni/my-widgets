@@ -17,11 +17,11 @@ object B {
         color: ColorRef = c(0xFFFFFFFF), fs: Float = 0.7f, weight: Int = 400, align: String = "start",
         family: String = "sans", text: String = "", color2: ColorRef = c(0x33FFFFFF), caps: Boolean = false,
         ls: Float = 0f, shape: String = "rect", radius: Float = 0f, format: String = "",
-        action: ClickAction = ClickAction(), alpha: Float = 1f, name: String = "",
+        action: ClickAction = ClickAction(), alpha: Float = 1f, name: String = "", tz: String = "",
     ) = Element(
         id = id, type = type, name = name, x = x, y = y, w = w, h = h, text = text, fontScale = fs,
         color = color, color2 = color2, weight = weight, family = family, align = align, caps = caps,
-        letterSpacing = ls, shape = shape, radiusDp = radius, format = format, action = action, alpha = alpha,
+        letterSpacing = ls, shape = shape, radiusDp = radius, format = format, action = action, alpha = alpha, tz = tz,
     )
 
     fun solid(argb: Long, alpha: Float = 1f) = Background("solid", listOf(c(argb)), alpha = alpha)
@@ -219,7 +219,94 @@ object Templates {
         ),
     )
 
+
+    private val mediaPlayer = WidgetDesign(
+        id = "tpl_media_player", name = "Now Playing", category = "Media controls", style = "Material You",
+        widthDp = 320, heightDp = 160,
+        background = Background("solid", listOf(B.tok("container", 0xFF22232B))), cornerDp = 32f, paddingDp = 14f,
+        elements = listOf(
+            B.el("art", ElementType.MEDIA_ART, 0f, 0f, 0.3f, 1f, radius = 14f),
+            B.el("t", ElementType.MEDIA_TITLE, 0.34f, 0.05f, 0.66f, 0.2f, fs = 0.75f, weight = 600),
+            B.el("a", ElementType.MEDIA_ARTIST, 0.34f, 0.27f, 0.66f, 0.14f, color = B.c(0xB3FFFFFF), fs = 0.75f),
+            B.el("prev", ElementType.ICON, 0.4f, 0.62f, 0.14f, 0.28f, text = "prev", action = ClickAction("media", "prev")),
+            B.el("pp", ElementType.ICON, 0.58f, 0.58f, 0.16f, 0.36f, text = "play", action = ClickAction("media", "play_pause")),
+            B.el("next", ElementType.ICON, 0.78f, 0.62f, 0.14f, 0.28f, text = "next", action = ClickAction("media", "next")),
+        ),
+    )
+
+    private val todoCard = WidgetDesign(
+        id = "tpl_todo", name = "To-do List", category = "Productivity", style = "Minimal",
+        widthDp = 200, heightDp = 200,
+        background = B.solid(0xFF14161A), cornerDp = 28f, paddingDp = 16f,
+        elements = listOf(
+            B.el("h", ElementType.TEXT, 0f, 0f, 1f, 0.14f, text = "To-do", weight = 700, fs = 0.8f, caps = true, ls = 0.1f, color = B.c(0x99FFFFFF)),
+            B.el("l", ElementType.TODO, 0f, 0.2f, 1f, 0.8f, fs = 0.55f, color = B.c(0xFFFFFFFF),
+                text = "[ ] Plan the week\n[ ] Review pull requests\n[x] Drink water\n[ ] Call home"),
+        ),
+    )
+
+    private val noteCard = WidgetDesign(
+        id = "tpl_note", name = "Sticky Note", category = "Notes", style = "Pastel",
+        widthDp = 160, heightDp = 160,
+        background = B.solid(0xFFFFE9A8), cornerDp = 18f, paddingDp = 14f,
+        elements = listOf(
+            B.el("n", ElementType.NOTE, 0f, 0f, 1f, 1f, fs = 0.6f, color = B.c(0xFF3B3320), family = "cursive",
+                text = "Edit this note\nin Widget Studio"),
+        ),
+    )
+
+    private val countdown = WidgetDesign(
+        id = "tpl_countdown", name = "Countdown", category = "Reminders", style = "Futuristic",
+        widthDp = 160, heightDp = 160,
+        background = B.grad(B.c(0xFF0B1026), B.c(0xFF1B2A5C)), cornerDp = 30f, paddingDp = 16f,
+        borderDp = 1f, border = B.c(0x5500E5FF),
+        elements = listOf(
+            B.el("h", ElementType.TEXT, 0f, 0f, 1f, 0.12f, text = "Countdown", caps = true, ls = 0.15f, fs = 0.7f, color = B.c(0xFF00E5FF)),
+            B.el("d", ElementType.COUNTDOWN, 0f, 0.3f, 1f, 0.36f, text = "2027-05-10", fs = 0.8f, weight = 300, family = "condensed", color = B.c(0xFFFFFFFF)),
+            B.el("e", ElementType.TEXT, 0f, 0.72f, 1f, 0.12f, text = "Edit date in Studio", fs = 0.7f, color = B.c(0x88FFFFFF)),
+        ),
+    )
+
+    private val agenda = WidgetDesign(
+        id = "tpl_agenda", name = "Agenda", category = "Calendar", style = "Premium Dark",
+        widthDp = 240, heightDp = 160,
+        background = B.grad(B.c(0xFF16130F), B.c(0xFF2A2318)), cornerDp = 28f, paddingDp = 16f,
+        borderDp = 1f, border = B.c(0x44D4AF37),
+        elements = listOf(
+            B.el("d", ElementType.DATE, 0f, 0f, 1f, 0.16f, format = "EEEE, d MMM", color = B.c(0xFFD4AF37), fs = 0.8f, family = "serif", weight = 600),
+            B.el("l", ElementType.CALENDAR_AGENDA, 0f, 0.24f, 1f, 0.76f, fs = 0.55f, color = B.c(0xFFF2E9D0), action = ClickAction("app", "com.google.android.calendar")),
+        ),
+    )
+
+    private val worldClock = WidgetDesign(
+        id = "tpl_world_clock", name = "World Clock", category = "Clocks", style = "Neumorphic",
+        widthDp = 320, heightDp = 100,
+        background = B.solid(0xFFE3E7EE), cornerDp = 28f, paddingDp = 14f,
+        action = ClickAction("clock", "alarms"),
+        elements = listOf(
+            B.el("l1", ElementType.TEXT, 0f, 0f, 0.32f, 0.25f, text = "Chennai", color = B.c(0xFF5A6070), fs = 0.7f),
+            B.el("c1", ElementType.CLOCK, 0f, 0.3f, 0.32f, 0.5f, color = B.c(0xFF2B3040), fs = 0.8f, weight = 600, format = "HH:mm"),
+            B.el("l2", ElementType.TEXT, 0.34f, 0f, 0.32f, 0.25f, text = "London", color = B.c(0xFF5A6070), fs = 0.7f, align = "center"),
+            B.el("c2", ElementType.CLOCK, 0.34f, 0.3f, 0.32f, 0.5f, color = B.c(0xFF2B3040), fs = 0.8f, weight = 600, format = "HH:mm", align = "center", tz = "Europe/London"),
+            B.el("l3", ElementType.TEXT, 0.68f, 0f, 0.32f, 0.25f, text = "New York", color = B.c(0xFF5A6070), fs = 0.7f, align = "end"),
+            B.el("c3", ElementType.CLOCK, 0.68f, 0.3f, 0.32f, 0.5f, color = B.c(0xFF2B3040), fs = 0.8f, weight = 600, format = "HH:mm", align = "end", tz = "America/New_York"),
+        ),
+    )
+
+    private val quickTools = WidgetDesign(
+        id = "tpl_quick_tools", name = "Quick Tools", category = "Calculator", style = "Futuristic",
+        widthDp = 320, heightDp = 80,
+        background = B.solid(0xFF0E1116), cornerDp = 28f, paddingDp = 12f, borderDp = 1f, border = B.c(0x3300E5FF),
+        elements = listOf(
+            B.el("calc", ElementType.ICON, 0.02f, 0.05f, 0.2f, 0.9f, text = "calculator", color = B.c(0xFF00E5FF), action = ClickAction("calculator")),
+            B.el("alarm", ElementType.ICON, 0.28f, 0.05f, 0.2f, 0.9f, text = "clock", color = B.c(0xFF00E5FF), action = ClickAction("clock", "alarms")),
+            B.el("timer", ElementType.ICON, 0.54f, 0.05f, 0.2f, 0.9f, text = "moon", color = B.c(0xFF00E5FF), action = ClickAction("clock", "timers")),
+            B.el("set", ElementType.ICON, 0.8f, 0.05f, 0.2f, 0.9f, text = "settings", color = B.c(0xFF00E5FF), action = ClickAction("open_aura")),
+        ),
+    )
+
     val all: List<WidgetDesign> = listOf(
+        mediaPlayer, todoCard, noteCard, countdown, agenda, worldClock, quickTools,
         weatherCard, weatherDot,
         minimalClock, materialYou, nothingMono, glassDash, gradientWide, editorial, highContrast,
         pastel, deviceInfo, dataViz, systemRow, appDock, appGrid,

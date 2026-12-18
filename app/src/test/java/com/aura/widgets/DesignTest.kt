@@ -1,6 +1,8 @@
 package com.aura.widgets
 
 import com.aura.widgets.core.model.ClickAction
+import com.aura.widgets.core.model.Countdown
+import com.aura.widgets.core.model.Todo
 import com.aura.widgets.core.model.DesignJson
 import com.aura.widgets.core.model.DesignValidator
 import com.aura.widgets.core.model.Element
@@ -167,5 +169,35 @@ class WeatherTest {
     @Test fun fahrenheitUrlCarriesUnits() {
         assertTrue(com.aura.widgets.core.weather.WeatherParser.url(1f, 2f, false).contains("fahrenheit"))
         assertTrue(!com.aura.widgets.core.weather.WeatherParser.url(1f, 2f, true).contains("fahrenheit"))
+    }
+}
+
+
+class ProductivityTest {
+    @Test fun countdownText() {
+        val t = java.time.LocalDate.of(2026, 12, 18)
+        assertEquals("Today", Countdown.text("2026-12-18", t))
+        assertEquals("1 day", Countdown.text("2026-12-19", t))
+        assertEquals("10 days", Countdown.text("2026-12-28|Trip", t))
+        assertEquals("2 days ago", Countdown.text("2026-12-16", t))
+        assertEquals("Set date", Countdown.text("nope", t))
+    }
+
+    @Test fun todoToggleAndParse() {
+        val text = "[ ] a\n[x] b\nplain"
+        val items = Todo.parse(text)
+        assertEquals(listOf(false, true, false), items.map { it.done })
+        assertEquals("[x] a\n[x] b\n[ ] plain", Todo.toggle(text, 0).let { Todo.toggle(it, 2) })
+        assertEquals(text, Todo.toggle(text, 9))
+    }
+
+    @Test fun templatesWithNewTypesSurviveSanitize() {
+        for (id in listOf("tpl_media_player", "tpl_todo", "tpl_countdown", "tpl_world_clock", "tpl_quick_tools")) {
+            val d = Templates.byId(id)!!
+            val s = DesignValidator.sanitize(d)
+            assertEquals(d.elements.size, s.elements.size)
+            assertEquals(d.elements.map { it.type }, s.elements.map { it.type })
+        }
+        assertEquals("Europe/London", DesignValidator.sanitize(Templates.byId("tpl_world_clock")!!).elements.first { it.id == "c2" }.tz)
     }
 }

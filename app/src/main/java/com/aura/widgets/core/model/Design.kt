@@ -17,12 +17,13 @@ enum class ElementType {
     TEXT, CLOCK, DATE, BATTERY_PERCENT, BATTERY_STATUS, BATTERY_BAR, BATTERY_RING,
     STORAGE_TEXT, STORAGE_BAR, STORAGE_RING, NETWORK, DEVICE_MODEL, ANDROID_VERSION,
     RAM_TEXT, UPTIME, CPU_ABI, ICON, APP_ICON, SHAPE,
-    WEATHER_TEMP, WEATHER_CONDITION, WEATHER_DETAIL, WEATHER_FORECAST, WEATHER_PLACE
+    WEATHER_TEMP, WEATHER_CONDITION, WEATHER_DETAIL, WEATHER_FORECAST, WEATHER_PLACE,
+    NOTE, COUNTDOWN, TODO, CALENDAR_NEXT, CALENDAR_AGENDA, MEDIA_TITLE, MEDIA_ARTIST, MEDIA_ART
 }
 
 @Serializable
 data class ClickAction(
-    /** none | open_aura | app | settings | url | refresh */
+    /** none | open_aura | app | settings | url | refresh | todo | clock | calculator | media */
     val kind: String = "none",
     val target: String = "",
 )
@@ -65,6 +66,8 @@ data class Element(
     val letterSpacing: Float = 0f,
     /** Date/time pattern for CLOCK / DATE; blank = automatic. */
     val format: String = "",
+    /** Time zone id for CLOCK / DATE (world clocks); blank = device zone. */
+    val tz: String = "",
     /** SHAPE: rect | circle. */
     val shape: String = "rect",
     val radiusDp: Float = 0f,
@@ -109,7 +112,7 @@ object DesignValidator {
     private val families = setOf("sans", "serif", "mono", "condensed", "cursive")
     private val aligns = setOf("start", "center", "end")
     private val bgKinds = setOf("solid", "gradient", "image")
-    private val actionKinds = setOf("none", "open_aura", "app", "settings", "url", "refresh")
+    private val actionKinds = setOf("none", "open_aura", "app", "settings", "url", "refresh", "todo", "clock", "calculator", "media")
 
     fun sanitize(d: WidgetDesign): WidgetDesign {
         val seen = HashSet<String>()
@@ -123,7 +126,7 @@ object DesignValidator {
                 y = e.y.coerceIn(-0.5f, 1.5f),
                 w = e.w.coerceIn(0.01f, 2f),
                 h = e.h.coerceIn(0.01f, 2f),
-                text = e.text.take(200),
+                text = e.text.take(if (e.type == ElementType.TODO || e.type == ElementType.NOTE) 600 else 200),
                 fontScale = e.fontScale.coerceIn(0.1f, 1.2f),
                 weight = e.weight.coerceIn(100, 900),
                 family = if (e.family in families) e.family else "sans",
@@ -132,6 +135,7 @@ object DesignValidator {
                 radiusDp = e.radiusDp.coerceIn(0f, 200f),
                 alpha = e.alpha.coerceIn(0f, 1f),
                 format = e.format.take(30),
+                tz = if (e.tz in java.util.TimeZone.getAvailableIDs()) e.tz else "",
                 action = sanitizeAction(e.action),
             )
         }

@@ -31,6 +31,7 @@ class LiveText(
     val sizeDp: Float,
     val color: Int,
     val pattern: String,
+    val tz: String = "",
 )
 
 /** Click region as fractions of the whole widget. */
@@ -102,7 +103,14 @@ object WidgetRenderer {
             } catch (_: Exception) {
                 // One broken element must never blank the whole widget.
             }
-            if (e.action.kind != "none") {
+            if (e.type == ElementType.TODO) {
+                val n = com.aura.widgets.core.model.Todo.parse(e.text).size.coerceIn(1, 6)
+                for (i in 0 until n) {
+                    val rowH = r.height() / n
+                    hits += Hit(e.copy(action = com.aura.widgets.core.model.ClickAction("todo", "${d.id}|${e.id}|$i")),
+                        r.left / w, (r.top + i * rowH) / h, r.right / w, (r.top + (i + 1) * rowH) / h)
+                }
+            } else if (e.action.kind != "none") {
                 hits += Hit(e, r.left / w, r.top / h, r.right / w, r.bottom / h)
             }
         }
@@ -184,6 +192,10 @@ object WidgetRenderer {
         }
         ElementType.UPTIME -> DeviceData.uptime()
         ElementType.CPU_ABI -> DeviceData.cpuAbi()
+        ElementType.COUNTDOWN -> com.aura.widgets.core.model.Countdown.text(e.text, java.time.LocalDate.now())
+        ElementType.CALENDAR_NEXT -> com.aura.widgets.data.CalendarData.upcoming(ctx, 1).let { if (it == null) "Allow calendar access in Aura" else it.firstOrNull() ?: "No upcoming events" }
+        ElementType.MEDIA_TITLE -> com.aura.widgets.media.MediaState.read(ctx).title.ifBlank { "Nothing playing" }
+        ElementType.MEDIA_ARTIST -> com.aura.widgets.media.MediaState.read(ctx).artist
         ElementType.WEATHER_TEMP -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { "${it.temp.toInt()}°" } ?: "--°"
         ElementType.WEATHER_CONDITION -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { com.aura.widgets.core.weather.WeatherParser.describe(it.code) } ?: "Set weather location"
         ElementType.WEATHER_DETAIL -> com.aura.widgets.data.WeatherRepository.cached(ctx)?.let { "${it.humidity}% humidity · ${it.wind.toInt()} ${it.windUnit}" } ?: ""
@@ -201,7 +213,7 @@ object WidgetRenderer {
         when (e.type) {
             ElementType.CLOCK, ElementType.DATE -> {
                 val pattern = patternFor(e, is24)
-                val sample = try { SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now)) } catch (_: Exception) { "" }
+                val sample = try { SimpleDateFormat(pattern, Locale.getDefault()).also { f -> if (e.tz.isNotBlank()) f.timeZone = java.util.TimeZone.getTimeZone(e.tz) }.format(Date(now)) } catch (_: Exception) { "" }
                 if (drawLive) {
                     drawText(c, sample, r, e, color)
                 } else {
@@ -215,13 +227,17 @@ object WidgetRenderer {
                     val th = fm.descent - fm.ascent
                     val x = r.left + when (e.align) { "center" -> (r.width() - tw) / 2f; "end" -> r.width() - tw; else -> 0f }
                     val y = r.centerY() - th / 2f
-                    live += LiveText(e, x / density, y / density, fitted / density, color, pattern)
+                    live += LiveText(e, x / density, y / density, fitted / density, color, pattern, e.tz)
                 }
             }
             ElementType.BATTERY_BAR -> drawBar(c, r, e, DeviceData.battery(ctx).percent / 100f, color, color2, density)
             ElementType.STORAGE_BAR -> drawBar(c, r, e, DeviceData.storage().usedFraction, color, color2, density)
             ElementType.BATTERY_RING -> drawRing(c, r, e, DeviceData.battery(ctx).percent / 100f, color, color2)
             ElementType.STORAGE_RING -> drawRing(c, r, e, DeviceData.storage().usedFraction, color, color2)
+            ElementType.NOTE -> drawLines(c, e.text.lines().filter { it.isNotBlank() }.ifEmpty { listOf("Tap to edit in Studio") }, r, e, color)
+            ElementType.CALENDAR_AGENDA -> drawLines(c, com.aura.widgets.data.CalendarData.upcoming(ctx, 3).let { it ?: listOf("Allow calendar access in Aura") }.ifEmpty { listOf("No upcoming events") }, r, e, color)
+            ElementType.TODO -> drawTodo(c, r, e, color, color2)
+            ElementType.MEDIA_ART -> drawMediaArt(ctx, c, r, e)
             ElementType.SHAPE -> {
                 val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
                 if (e.shape == "circle") c.drawOval(r, p)
@@ -304,6 +320,44 @@ object WidgetRenderer {
         drawable.setBounds(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
         drawable.alpha = (e.alpha * 255).toInt().coerceIn(0, 255)
         drawable.draw(c)
+        c.restore()
+    }
+
+    private fun drawLines(c: Canvas, lines: List<String>, r: RectF, e: Element, color: Int) {
+        val rowH = r.height() / lines.size.coerceAtLeast(1)
+        lines.forEachIndexed { i, l -> drawText(c, l, RectF(r.left, r.top + i * rowH, r.right, r.top + (i + 1) * rowH), e, color) }
+    }
+
+    private fun drawTodo(c: Canvas, r: RectF, e: Element, color: Int, track: Int) {
+        val items = com.aura.widgets.core.model.Todo.parse(e.text).ifEmpty { listOf(com.aura.widgets.core.model.Todo.Item(false, "Add items in Studio")) }.take(6)
+        val rowH = r.height() / items.size.coerceAtLeast(1)
+        items.forEachIndexed { i, it ->
+            val row = RectF(r.left, r.top + i * rowH, r.right, r.top + (i + 1) * rowH)
+            val box = rowH * e.fontScale * 0.8f
+            val bx = row.left + box / 2
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = box * 0.12f; this.color = if (it.done) color else track }
+            c.drawCircle(bx, row.centerY(), box / 2, ring)
+            if (it.done) c.drawCircle(bx, row.centerY(), box * 0.26f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+            val textRect = RectF(row.left + box * 1.5f, row.top, row.right, row.bottom)
+            val dim = if (it.done) withAlpha(color, 0.5f) else color
+            val p = textPaint(e, rowH * e.fontScale, dim).apply { if (it.done) flags = flags or Paint.STRIKE_THRU_TEXT_FLAG }
+            val tw = p.measureText(it.text)
+            if (tw > textRect.width() && tw > 0f) p.textSize = (p.textSize * textRect.width() / tw).coerceAtLeast(6f)
+            val fm = p.fontMetrics
+            c.drawText(it.text, textRect.left, textRect.centerY() - (fm.ascent + fm.descent) / 2f, p)
+        }
+    }
+
+    private fun drawMediaArt(ctx: Context, c: Canvas, r: RectF, e: Element) {
+        val side = min(r.width(), r.height())
+        val box = RectF(r.centerX() - side / 2, r.centerY() - side / 2, r.centerX() + side / 2, r.centerY() + side / 2)
+        val bmp = com.aura.widgets.media.MediaState.art(ctx)
+        c.save()
+        c.clipPath(Path().apply { addRoundRect(box, e.radiusDp * 3f, e.radiusDp * 3f, Path.Direction.CW) })
+        if (bmp != null) c.drawBitmap(bmp, null, box, Paint(Paint.ANTI_ALIAS_FLAG)) else {
+            c.drawRect(box, Paint().apply { color = 0x33FFFFFF })
+            IconPainter.draw(c, "volume", RectF(box.left + side * 0.25f, box.top + side * 0.25f, box.right - side * 0.25f, box.bottom - side * 0.25f), 0x99FFFFFF.toInt())
+        }
         c.restore()
     }
 }

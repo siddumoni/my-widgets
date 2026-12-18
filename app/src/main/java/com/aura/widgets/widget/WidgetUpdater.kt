@@ -148,6 +148,7 @@ object WidgetUpdater {
         val tv = RemoteViews(ctx.packageName, layout)
         tv.setCharSequence(R.id.tc, "setFormat12Hour", l.pattern)
         tv.setCharSequence(R.id.tc, "setFormat24Hour", l.pattern)
+        if (l.tz.isNotBlank()) tv.setString(R.id.tc, "setTimeZone", l.tz)
         tv.setTextViewTextSize(R.id.tc, TypedValue.COMPLEX_UNIT_DIP, l.sizeDp)
         tv.setTextColor(R.id.tc, l.color)
         tv.setViewLayoutMargin(R.id.tc, RemoteViews.MARGIN_START, l.xDp, TypedValue.COMPLEX_UNIT_DIP)
