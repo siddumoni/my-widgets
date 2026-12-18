@@ -44,6 +44,7 @@ private data class Tab(val label: String, val icon: ImageVector)
 private val tabs = listOf(
     Tab("Home", Icons.Default.Home),
     Tab("Explore", Icons.Default.Widgets),
+    Tab("System", Icons.Default.Tune),
 )
 
 class MainActivity : ComponentActivity() {
@@ -64,7 +65,8 @@ class MainActivity : ComponentActivity() {
                             val vm = auraViewModel { app, saved -> com.aura.widgets.ui.StudioViewModel(app, saved) }
                             com.aura.widgets.ui.StudioScreen(vm, onBack = { nav.popBackStack() })
                         }
-                        composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }) }
+                        composable("main") { MainScreen(onStudio = { id -> nav.navigate("studio/$id") }, onAssistant = { nav.navigate("assistant") }, onExplorer = { nav.navigate("settings_explorer") }) }
+                        composable("settings_explorer") { com.aura.widgets.ui.SettingsExplorerScreen(onBack = { nav.popBackStack() }) }
                     }
                 }
             }
@@ -73,7 +75,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @androidx.compose.runtime.Composable
-private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit) {
+private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit, onExplorer: () -> Unit) {
     val lib = auraViewModel { app, _ -> LibraryViewModel(app) }
     val pager = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
@@ -96,7 +98,8 @@ private fun MainScreen(onStudio: (String) -> Unit, onAssistant: () -> Unit) {
             Box(Modifier.fillMaxSize()) {
                 when (page) {
                     0 -> HomeScreen(lib, onCreate = { onStudio("new") }, onAssistant = onAssistant, onExplore = { scope.launch { pager.animateScrollToPage(1) } }, onEdit = onStudio)
-                    else -> ExploreScreen(lib, onEdit = onStudio)
+                    1 -> ExploreScreen(lib, onEdit = onStudio)
+                    else -> com.aura.widgets.ui.SystemScreen(onExplorer = onExplorer)
                 }
             }
         }
